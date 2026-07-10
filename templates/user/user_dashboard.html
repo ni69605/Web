@@ -1,0 +1,866 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - Luxury Hotel & Resort{% endblock %}
+
+{% block extra_css %}
+<style>
+    main {
+        background: #f5f5f5;
+        min-height: calc(100vh - 200px);
+        padding: 3rem 2rem;
+    }
+
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 3rem 2rem;
+        border-radius: 15px;
+        color: #fff;
+        margin-bottom: 3rem;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .dashboard-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .dashboard-header p {
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        background: #fff;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+    }
+
+    .sidebar-menu li {
+        margin-bottom: 0.5rem;
+    }
+
+    .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        color: #333;
+        text-decoration: none;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+    .sidebar-menu a:hover {
+        background: #f5f5f5;
+        color: #667eea;
+        transform: translateX(5px);
+    }
+
+    .sidebar-menu a.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+    }
+
+    .sidebar-menu .icon {
+        font-size: 1.3rem;
+    }
+
+    /* Main Content Area */
+    .content-area {
+        background: #fff;
+        border-radius: 15px;
+        padding: 2.5rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .content-section {
+        display: none;
+    }
+
+    .content-section.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .section-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #667eea;
+    }
+
+    /* Profile Section */
+    .profile-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        border-radius: 15px;
+        color: #fff;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        margin: 0 auto 1rem;
+        border: 5px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .profile-name {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .profile-email {
+        opacity: 0.9;
+        font-size: 1rem;
+    }
+
+    /* Form Styles */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-input:disabled {
+        background: #f5f5f5;
+        cursor: not-allowed;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 1rem 2.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-secondary {
+        background: #e0e0e0;
+        color: #333;
+    }
+
+    .btn-secondary:hover {
+        background: #d0d0d0;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: #fff;
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-danger:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+
+    .btn-danger:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Bookings Section */
+    .bookings-grid {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .booking-card {
+        background: #f9f9f9;
+        border-left: 5px solid #667eea;
+        padding: 1.5rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .booking-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .booking-card.cancelled {
+        border-left-color: #dc3545;
+        opacity: 0.7;
+    }
+
+    .booking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .booking-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .booking-status {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-confirmed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .booking-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .booking-detail {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #666;
+    }
+
+    .booking-detail .icon {
+        font-size: 1.2rem;
+    }
+
+    .booking-actions {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        gap: 1rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #999;
+    }
+
+    .empty-state .icon {
+        font-size: 5rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        color: #666;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        margin-bottom: 2rem;
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 1.5rem;
+        border-radius: 10px;
+        color: #fff;
+        text-align: center;
+    }
+
+    .stat-card .icon {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card .number {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+    }
+
+    .stat-card .label {
+        opacity: 0.9;
+        font-size: 0.9rem;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border-left: 4px solid #28a745;
+    }
+
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+    }
+
+    /* Responsive */
+    @media (max-width: 968px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+            position: static;
+        }
+
+        .sidebar-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-header h1 {
+            font-size: 2rem;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .booking-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1>Welcome back, {{ session.username }}! 👋</h1>
+        <p>Manage your profile, view bookings, and plan your next luxurious stay</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'success' %}
+                    <div class="alert alert-success">
+                        <span style="font-size: 1.5rem;">✅</span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% elif category == 'error' %}
+                    <div class="alert alert-error">
+                        <span style="font-size: 1.5rem;">❌</span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="#" class="menu-link active" data-section="overview">
+                        <span class="icon">📊</span>
+                        <span>Overview</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link" data-section="profile">
+                        <span class="icon">👤</span>
+                        <span>My Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link" data-section="bookings">
+                        <span class="icon">📅</span>
+                        <span>My Bookings</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('book') }}" class="menu-link">
+                        <span class="icon">🏨</span>
+                        <span>Book Now</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('logout') }}" class="menu-link" style="color: #dc3545;">
+                        <span class="icon">🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="content-area">
+            <!-- Overview Section -->
+            <section class="content-section active" id="overview">
+                <h2 class="section-title">Dashboard Overview</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon">📅</div>
+                        <div class="number">{{ total_bookings }}</div>
+                        <div class="label">Total Bookings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon">✅</div>
+                        <div class="number">{{ confirmed_bookings }}</div>
+                        <div class="label">Confirmed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon">⏳</div>
+                        <div class="number">{{ pending_bookings }}</div>
+                        <div class="label">Pending</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon">⭐</div>
+                        <div class="number">0</div>
+                        <div class="label">Rewards Points</div>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: #333;">Quick Actions</h3>
+                <div class="btn-group">
+                    <a href="{{ url_for('book') }}" class="btn btn-primary">📅 Make a Booking</a>
+                    <a href="#" class="menu-link-btn btn btn-secondary" data-section="profile">✏️ Edit Profile</a>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section class="content-section" id="profile">
+                <h2 class="section-title">My Profile</h2>
+                
+                <div class="profile-card">
+                    <div class="profile-avatar">👤</div>
+                    <div class="profile-name">{{ user_data.fullname if user_data else session.username }}</div>
+                    <div class="profile-email">{{ user_data.email if user_data else 'user@email.com' }}</div>
+                </div>
+
+                <form method="POST" action="{{ url_for('update_profile') }}">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="fullname">Full Name</label>
+                            <input 
+                                type="text" 
+                                id="fullname" 
+                                name="fullname" 
+                                class="form-input" 
+                                value="{{ user_data.fullname if user_data else '' }}"
+                                required
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email Address</label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                class="form-input" 
+                                value="{{ user_data.email if user_data else '' }}"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            class="form-input" 
+                            value="{{ user_data.username if user_data else session.username }}"
+                            disabled
+                        >
+                        <small style="color: #999;">Username cannot be changed</small>
+                    </div>
+
+                    <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e0e0e0;">
+
+                    <h3 style="font-size: 1.3rem; margin-bottom: 1rem; color: #333;">Change Password</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="current_password">Current Password</label>
+                        <input 
+                            type="password" 
+                            id="current_password" 
+                            name="current_password" 
+                            class="form-input" 
+                            placeholder="Enter current password"
+                        >
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="new_password">New Password</label>
+                            <input 
+                                type="password" 
+                                id="new_password" 
+                                name="new_password" 
+                                class="form-input" 
+                                placeholder="Enter new password"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="confirm_password">Confirm New Password</label>
+                            <input 
+                                type="password" 
+                                id="confirm_password" 
+                                name="confirm_password" 
+                                class="form-input" 
+                                placeholder="Confirm new password"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="location.reload()">🔄 Reset</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Bookings Section -->
+            <section class="content-section" id="bookings">
+                <h2 class="section-title">My Bookings</h2>
+
+                <div class="bookings-grid">
+                    {% if bookings and bookings|length > 0 %}
+                        <!-- Display actual bookings from database -->
+                        {% for booking in bookings %}
+                        <div class="booking-card {% if booking.booking_status == 'Cancelled' %}cancelled{% endif %}" id="booking-{{ booking.booking_id }}">
+                            <div class="booking-header">
+                                <div class="booking-title">
+                                    🎫 Booking #{{ '%06d'|format(booking.booking_id) }} - {{ booking.room_type }} Room
+                                </div>
+                                <span class="booking-status status-{{ booking.booking_status|lower }}">
+                                    {% if booking.booking_status == 'Confirmed' %}
+                                        ✅
+                                    {% elif booking.booking_status == 'Pending' %}
+                                        ⏳
+                                    {% else %}
+                                        ❌
+                                    {% endif %}
+                                    {{ booking.booking_status }}
+                                </span>
+                            </div>
+                            <div class="booking-details">
+                                <div class="booking-detail">
+                                    <span class="icon">📍</span>
+                                    <span>{{ booking.location }}</span>
+                                </div>
+                                <div class="booking-detail">
+                                    <span class="icon">📅</span>
+                                    <span>Check-in: {{ booking.checkin_date.strftime('%b %d, %Y') }}</span>
+                                </div>
+                                <div class="booking-detail">
+                                    <span class="icon">📅</span>
+                                    <span>Check-out: {{ booking.checkout_date.strftime('%b %d, %Y') }}</span>
+                                </div>
+                                <div class="booking-detail">
+                                    <span class="icon">🌙</span>
+                                    <span>{{ booking.nights }} Night{{ 's' if booking.nights > 1 else '' }}</span>
+                                </div>
+                                <div class="booking-detail">
+                                    <span class="icon">👥</span>
+                                    <span>{{ booking.adults }} Guest{{ 's' if booking.adults > 1 else '' }}</span>
+                                </div>
+                                <div class="booking-detail">
+                                    <span class="icon">💰</span>
+                                    <span>£{{ "%.2f"|format(booking.total_price) }}</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e0e0e0; color: #999; font-size: 0.85rem;">
+                                <span class="icon">🕒</span> Booked on {{ booking.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                            </div>
+                            
+                            <!-- Cancel Button (only show for Confirmed/Pending bookings) -->
+                            {% if booking.booking_status in ['Confirmed', 'Pending'] %}
+                            <div class="booking-actions">
+                                <button 
+                                    class="btn btn-danger cancel-booking-btn" 
+                                    data-booking-id="{{ booking.booking_id }}"
+                                    onclick="cancelBooking({{ booking.booking_id }})">
+                                    ❌ Cancel Booking
+                                </button>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <!-- Empty State (Show when no bookings) -->
+                        <div class="empty-state">
+                            <div class="icon">📅</div>
+                            <h3>No Bookings Yet</h3>
+                            <p>You haven't made any bookings. Start planning your luxury getaway!</p>
+                            <a href="{{ url_for('book') }}" class="btn btn-primary">Make Your First Booking</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Section Navigation
+    document.querySelectorAll('.menu-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const section = this.getAttribute('data-section');
+            if (section) {
+                e.preventDefault();
+                showSection(section);
+            }
+        });
+    });
+
+    // Handle button links to sections
+    document.querySelectorAll('.menu-link-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const section = this.getAttribute('data-section');
+            showSection(section);
+        });
+    });
+
+    // Function to show a specific section
+    function showSection(section) {
+        // Update active menu
+        document.querySelectorAll('.menu-link').forEach(l => l.classList.remove('active'));
+        const menuLink = document.querySelector(`[data-section="${section}"]`);
+        if (menuLink) {
+            menuLink.classList.add('active');
+        }
+        
+        // Show selected section
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        const contentSection = document.getElementById(section);
+        if (contentSection) {
+            contentSection.classList.add('active');
+            // Update URL hash
+            window.location.hash = section;
+        }
+    }
+
+    // Cancel Booking Function
+    function cancelBooking(bookingId) {
+        if (!confirm('Are you sure you want to cancel this booking? Cancellation charges may apply based on our policy.')) {
+            return;
+        }
+
+        const button = document.querySelector(`button[data-booking-id="${bookingId}"]`);
+        button.disabled = true;
+        button.textContent = '⏳ Cancelling...';
+
+        fetch(`/cancel_booking/${bookingId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the booking card UI
+                const bookingCard = document.getElementById(`booking-${bookingId}`);
+                bookingCard.classList.add('cancelled');
+                
+                // Update status badge
+                const statusBadge = bookingCard.querySelector('.booking-status');
+                statusBadge.className = 'booking-status status-cancelled';
+                statusBadge.innerHTML = '❌ Cancelled';
+                
+                // Remove cancel button
+                const actions = bookingCard.querySelector('.booking-actions');
+                if (actions) {
+                    actions.remove();
+                }
+                
+                // Show refund information if available
+                let message = '✅ ' + data.message;
+                if (data.cancellation_info) {
+                    const refundInfo = data.cancellation_info;
+                    message += `
+
+Refund Details:
+• Refund Amount: £${refundInfo.refund_amount.toFixed(2)} (${refundInfo.refund_percent}%)
+• Cancellation Charge: ${refundInfo.charge_percent}%
+• ${refundInfo.policy_message}
+
+A confirmation email with full details has been sent to you.`;
+                }
+                
+                alert(message);
+                
+                // Reload page to update stats
+                location.reload();
+            } else {
+                alert('❌ ' + data.message);
+                button.disabled = false;
+                button.textContent = '❌ Cancel Booking';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred while cancelling the booking');
+            button.disabled = false;
+            button.textContent = '❌ Cancel Booking';
+        });
+    }
+
+    // Check URL hash on page load
+    window.addEventListener('DOMContentLoaded', function() {
+        const hash = window.location.hash.substring(1); // Remove the '#'
+        
+        if (hash && document.getElementById(hash)) {
+            showSection(hash);
+        }
+    });
+
+    // Listen for hash changes (when user clicks browser back/forward)
+    window.addEventListener('hashchange', function() {
+        const hash = window.location.hash.substring(1);
+        if (hash && document.getElementById(hash)) {
+            showSection(hash);
+        }
+    });
+</script>
+{% endblock %}

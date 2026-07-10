@@ -1,0 +1,799 @@
+{% extends "base.html" %}
+
+{% block title %}Constraint Management - Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;600;700;800&display=swap');
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background: #f8f9fa;
+    }
+
+    main {
+        background: #f8f9fa;
+        min-height: calc(100vh - 200px);
+        padding: 3rem 2rem;
+    }
+
+    .constraint-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .constraint-header {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        padding: 3rem 2.5rem;
+        border-radius: 20px;
+        color: #fff;
+        margin-bottom: 3rem;
+        box-shadow: 0 20px 60px rgba(0, 123, 255, 0.4);
+    }
+
+    .constraint-header h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 3rem;
+        margin-bottom: 0.8rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .constraint-header p {
+        opacity: 0.95;
+        font-size: 1.15rem;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .header-btn {
+        padding: 0.9rem 2rem;
+        background: rgba(255, 255, 255, 0.15);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        color: #fff;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .header-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.5);
+        transform: translateY(-2px);
+        text-decoration: none;
+        color: #fff;
+    }
+
+    /* Stats Grid */
+    .constraint-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: #fff;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s;
+        border: 1px solid #e0e0e0;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #007bff, #28a745);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #2c2e2f;
+        margin-bottom: 0.5rem;
+        font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    /* Constraints Section */
+    .constraints-section {
+        background: #fff;
+        padding: 2.5rem;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin-bottom: 3rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .section-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        color: #2c2e2f;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .section-subtitle {
+        color: #666;
+        font-size: 1rem;
+        margin-top: 0.5rem;
+        font-weight: 400;
+    }
+
+    .constraints-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .constraint-card {
+        background: #fff;
+        padding: 1.8rem;
+        border-radius: 16px;
+        border: 1px solid #e0e0e0;
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .constraint-card:hover {
+        border-color: #007bff;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 123, 255, 0.1);
+    }
+
+    .constraint-card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .constraint-icon {
+        font-size: 2.5rem;
+        color: #007bff;
+    }
+
+    .constraint-info {
+        flex: 1;
+    }
+
+    .constraint-name {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #2c2e2f;
+        font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .constraint-description {
+        font-size: 0.9rem;
+        color: #666;
+        margin-top: 0.2rem;
+    }
+
+    .constraint-value-section {
+        background: #f8f9fa;
+        padding: 1.2rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border: 1px solid #e0e0e0;
+    }
+
+    .value-label {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .value-display {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .value-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #2c2e2f;
+        font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .value-unit {
+        font-size: 1rem;
+        color: #666;
+        margin-left: 0.5rem;
+    }
+
+    .constraint-actions {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.2rem;
+    }
+
+    .action-btn {
+        flex: 1;
+        padding: 0.8rem;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+    }
+
+    .btn-edit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+    }
+
+    .last-updated {
+        text-align: center;
+        margin-top: 1rem;
+        font-size: 0.8rem;
+        color: #666;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content {
+        background: #fff;
+        padding: 2.5rem;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .modal-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #2c2e2f;
+    }
+
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #999;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+
+    .close-modal:hover {
+        color: #dc3545;
+        background: rgba(220, 53, 69, 0.1);
+    }
+
+    .form-group {
+        margin-bottom: 1.8rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #2c2e2f;
+        margin-bottom: 0.8rem;
+        font-size: 1rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 1.1rem 1.3rem;
+        background: #f8f9fa;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        transition: all 0.3s;
+        color: #2c2e2f;
+        font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #007bff;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .form-input[readonly] {
+        background: #f5f5f5;
+        color: #666;
+        cursor: not-allowed;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2.5rem;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 1.1rem 2rem;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: #fff;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+    }
+
+    .btn-secondary {
+        background: #e0e0e0;
+        color: #2c2e2f;
+    }
+
+    .btn-secondary:hover {
+        background: #d0d0d0;
+    }
+
+    .alert {
+        padding: 1.2rem 1.8rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-weight: 600;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 2px solid #c3e6cb;
+    }
+
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 2px solid #f5c6cb;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .constraint-header h1 {
+            font-size: 2rem;
+        }
+
+        .constraints-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .header-actions {
+            flex-direction: column;
+        }
+
+        .btn-group {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="constraint-container">
+    <!-- Constraint Header -->
+    <div class="constraint-header">
+        <h1>⚙️ Constraint Management</h1>
+        <p>Configure booking rules and limits for your hotel system</p>
+        <div class="header-actions">
+            <a href="{{ url_for('admin_dashboard') }}" class="header-btn">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'success' %}
+                    <div class="alert alert-success">
+                        <span style="font-size: 1.5rem;">✅</span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% elif category == 'error' %}
+                    <div class="alert alert-error">
+                        <span style="font-size: 1.5rem;">❌</span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Constraint Stats -->
+    <div class="constraint-stats">
+        <div class="stat-card">
+            <span class="stat-icon">📅</span>
+            <div class="stat-number" id="maxBookingDays">30</div>
+            <div class="stat-label">Max Booking Days</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">⏱️</span>
+            <div class="stat-number" id="maxAdvanceDays">365</div>
+            <div class="stat-label">Max Advance Booking</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">⚙️</span>
+            <div class="stat-number">2</div>
+            <div class="stat-label">Active Constraints</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">👑</span>
+            <div class="stat-number">Admin</div>
+            <div class="stat-label">Control Center</div>
+        </div>
+    </div>
+
+    <!-- Constraints Section -->
+    <div class="constraints-section">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">
+                    <i class="fas fa-cogs"></i>
+                    Booking Constraints
+                </h2>
+                <p class="section-subtitle">
+                    Configure limits and rules for customer bookings
+                </p>
+            </div>
+        </div>
+
+        <div class="constraints-grid" id="constraintsGrid">
+            <!-- Loading state -->
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+                <div class="loading-spinner" style="border: 3px solid #f3f3f3; border-top: 3px solid #007bff; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                <p style="color: #666; margin-top: 1rem;">Loading constraints...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Constraint Modal -->
+<div id="constraintModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Edit Constraint</h3>
+            <button class="close-modal" onclick="closeConstraintModal()">&times;</button>
+        </div>
+        <form id="constraintForm" onsubmit="saveConstraint(event)">
+            <input type="hidden" id="constraintId" name="constraint_id">
+            <input type="hidden" id="constraintName" name="constraint_name">
+            
+            <div class="form-group">
+                <label class="form-label" for="modalConstraintName">Constraint Name</label>
+                <input 
+                    type="text" 
+                    id="modalConstraintName" 
+                    name="constraint_name_display" 
+                    class="form-input" 
+                    readonly
+                >
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="modalConstraintDescription">Description</label>
+                <textarea 
+                    id="modalConstraintDescription" 
+                    name="description" 
+                    class="form-input" 
+                    rows="2"
+                    readonly
+                ></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="modalConstraintValue">
+                    Value <span id="constraintUnit">(days)</span>
+                </label>
+                <input 
+                    type="number" 
+                    id="modalConstraintValue" 
+                    name="constraint_value" 
+                    class="form-input" 
+                    min="1"
+                    max="999"
+                    required
+                    placeholder="Enter number of days"
+                >
+                <small style="color: #666; margin-top: 0.5rem; display: block;">
+                    Note: This value affects all future bookings
+                </small>
+            </div>
+            
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeConstraintModal()">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load constraints on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        loadConstraints();
+    });
+
+    function loadConstraints() {
+        fetch('/api/constraints')
+            .then(response => response.json())
+            .then(constraints => {
+                if (constraints.error) {
+                    console.error('Error loading constraints:', constraints.error);
+                    showError();
+                    return;
+                }
+                
+                updateStats(constraints);
+                renderConstraints(constraints);
+            })
+            .catch(error => {
+                console.error('Error loading constraints:', error);
+                showError();
+            });
+    }
+
+    function updateStats(constraints) {
+        constraints.forEach(constraint => {
+            if (constraint.constraint_name === 'max_booking_days') {
+                document.getElementById('maxBookingDays').textContent = constraint.constraint_value;
+            } else if (constraint.constraint_name === 'max_advance_days') {
+                document.getElementById('maxAdvanceDays').textContent = constraint.constraint_value;
+            }
+        });
+    }
+
+    function renderConstraints(constraints) {
+        const grid = document.getElementById('constraintsGrid');
+        
+        if (!constraints || constraints.length === 0) {
+            grid.innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #666;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">⚙️</div>
+                    <h3 style="color: #333; margin-bottom: 1rem;">No Constraints Found</h3>
+                    <p>Constraint data not available.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        grid.innerHTML = constraints.map(constraint => createConstraintCard(constraint)).join('');
+    }
+
+    function createConstraintCard(constraint) {
+        const icon = constraint.constraint_name === 'max_booking_days' ? '📅' : '⏱️';
+        const lastUpdated = constraint.updated_at ? new Date(constraint.updated_at).toLocaleString() : 'Never';
+        
+        return `
+            <div class="constraint-card" data-constraint-id="${constraint.id}">
+                <div class="constraint-card-header">
+                    <span class="constraint-icon">${icon}</span>
+                    <div class="constraint-info">
+                        <div class="constraint-name">${formatConstraintName(constraint.constraint_name)}</div>
+                        <div class="constraint-description">${constraint.description || 'No description'}</div>
+                    </div>
+                </div>
+                
+                <div class="constraint-value-section">
+                    <div class="value-label">Current Value</div>
+                    <div class="value-display">
+                        <div>
+                            <span class="value-number">${constraint.constraint_value}</span>
+                            <span class="value-unit">days</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="constraint-actions">
+                    <button class="action-btn btn-edit" onclick="editConstraint(${constraint.id}, '${constraint.constraint_name}', '${constraint.description || ''}', ${constraint.constraint_value})">
+                        ✏️ Edit Constraint
+                    </button>
+                </div>
+                
+                <div class="last-updated">
+                    Last updated: ${lastUpdated} by ${constraint.updated_by || 'System'}
+                </div>
+            </div>
+        `;
+    }
+
+    function formatConstraintName(name) {
+        return name
+            .split('_')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+    }
+
+    function editConstraint(constraintId, constraintName, description, currentValue) {
+        document.getElementById('modalTitle').textContent = `Edit ${formatConstraintName(constraintName)}`;
+        document.getElementById('constraintId').value = constraintId;
+        document.getElementById('constraintName').value = constraintName;
+        document.getElementById('modalConstraintName').value = formatConstraintName(constraintName);
+        document.getElementById('modalConstraintDescription').value = description;
+        document.getElementById('modalConstraintValue').value = currentValue;
+        
+        document.getElementById('constraintModal').style.display = 'flex';
+    }
+
+    function closeConstraintModal() {
+        document.getElementById('constraintModal').style.display = 'none';
+        document.getElementById('constraintForm').reset();
+    }
+
+    function saveConstraint(event) {
+        event.preventDefault();
+        
+        const constraintId = document.getElementById('constraintId').value;
+        const constraintName = document.getElementById('constraintName').value;
+        const newValue = parseInt(document.getElementById('modalConstraintValue').value);
+        
+        if (!newValue || newValue <= 0) {
+            alert('❌ Constraint value must be greater than 0');
+            return;
+        }
+        
+        if (newValue > 999) {
+            alert('❌ Constraint value cannot exceed 999 days');
+            return;
+        }
+        
+        // Show loading state
+        const submitBtn = event.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Saving...';
+        submitBtn.disabled = true;
+        
+        // Make API call to save constraint
+        const formData = new FormData(event.target);
+        
+        fetch('/admin/update_constraint', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`✅ ${constraintName} updated successfully to ${newValue} days`);
+                closeConstraintModal();
+                location.reload(); // Reload to show updated values
+            } else {
+                alert(`❌ ${data.message}`);
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ Error updating constraint. Please try again.');
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        });
+    }
+
+    function showError() {
+        const grid = document.getElementById('constraintsGrid');
+        grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #dc3545;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">❌</div>
+                <h3 style="margin-bottom: 1rem;">Error Loading Constraints</h3>
+                <p>Unable to load constraint data. Please try again later.</p>
+                <button class="action-btn btn-edit" onclick="loadConstraints()" style="margin-top: 1rem;">
+                    🔄 Retry
+                </button>
+            </div>
+        `;
+    }
+
+    // Close modal on outside click
+    window.onclick = function(event) {
+        const modal = document.getElementById('constraintModal');
+        if (event.target === modal) {
+            closeConstraintModal();
+        }
+    };
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeConstraintModal();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,886 @@
+{% extends "base.html" %}
+
+{% block title %}Book Your Room -World Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+
+    body {
+        font-family: 'Lato', sans-serif;
+    }
+
+    .booking-hero {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        padding: 4rem 2rem;
+        text-align: center;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .booking-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(212,175,55,0.1)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .booking-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .booking-hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #d4af37;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .booking-hero p {
+        font-size: 1.2rem;
+        opacity: 0.95;
+        max-width: 700px;
+        margin: 0 auto;
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+
+    .location-info {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        background: rgba(212, 175, 55, 0.2);
+        padding: 0.8rem 2rem;
+        border-radius: 30px;
+        margin-top: 1.5rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        animation: fadeInUp 0.8s ease-out 0.4s both;
+    }
+
+    .location-info i {
+        font-size: 1.5rem;
+        color: #d4af37;
+    }
+
+    .location-info span {
+        color: #d4af37;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    /* Currency Selector Styles */
+    .currency-selector {
+        position: fixed;
+        top: 120px;
+        right: 2rem;
+        z-index: 1000;
+        animation: slideInRight 0.6s ease-out;
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .currency-button {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        background: #fff;
+        border: 2px solid #d4af37;
+        padding: 0.9rem 1.5rem;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+
+    .currency-button:hover {
+        background: #d4af37;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 30px rgba(212, 175, 55, 0.3);
+    }
+
+    .currency-icon {
+        font-size: 1.2rem;
+        color: #d4af37;
+        transition: color 0.3s;
+    }
+
+    .currency-button:hover .currency-icon {
+        color: #fff;
+    }
+
+    .currency-dropdown {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        right: 0;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        padding: 1rem;
+        min-width: 280px;
+        max-height: 400px;
+        overflow-y: auto;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .currency-dropdown.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .currency-dropdown-header {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem;
+        color: #1a1a1a;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .currency-options {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    .currency-option {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.8rem 1rem;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+    }
+
+    .currency-option:hover {
+        background: #fafafa;
+        border-color: #d4af37;
+    }
+
+    .currency-option.active {
+        background: #fff9e6;
+        border-color: #d4af37;
+    }
+
+    .currency-flag {
+        font-size: 1.8rem;
+        width: 32px;
+        text-align: center;
+    }
+
+    .currency-details {
+        flex: 1;
+    }
+
+    .currency-code {
+        font-weight: 700;
+        color: #1a1a1a;
+        font-size: 0.95rem;
+    }
+
+    .currency-name {
+        font-size: 0.85rem;
+        color: #666;
+    }
+
+    .currency-symbol {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #d4af37;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .rooms-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 5rem 2rem;
+        background: #fafafa;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+
+    .section-header h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.8rem;
+        color: #1a1a1a;
+        margin-bottom: 0.8rem;
+        font-weight: 700;
+    }
+
+    .section-header p {
+        font-size: 1.1rem;
+        color: #666;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .rooms-grid {
+        display: grid;
+        gap: 4rem;
+    }
+
+    .room-card {
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 450px;
+    }
+
+    .room-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+    }
+
+    .room-card:nth-child(even) .room-image {
+        order: 2;
+    }
+
+    .room-card:nth-child(even) .room-details {
+        order: 1;
+    }
+
+    .room-image {
+        position: relative;
+        overflow: hidden;
+        background-size: cover;
+        background-position: center;
+        background-color: #f0f0f0;
+    }
+
+    .room-image::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.2) 100%);
+        z-index: 1;
+    }
+
+    .room-image::after {
+        content: '\f236';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: 'Font Awesome 5 Free';
+        font-size: 3rem;
+        color: #ddd;
+        font-weight: 900;
+        z-index: 0;
+    }
+
+    .room-image[style*="background-image"]::after {
+        display: none;
+    }
+
+    .room-badge {
+        position: absolute;
+        top: 2rem;
+        left: 2rem;
+        background: #d4af37;
+        color: #fff;
+        padding: 0.6rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        z-index: 2;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+    }
+
+    .room-details {
+        padding: 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .room-type {
+        font-size: 0.9rem;
+        color: #d4af37;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 1rem;
+    }
+
+    .room-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        color: #1a1a1a;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .room-description {
+        color: #666;
+        line-height: 1.8;
+        margin-bottom: 2rem;
+        font-size: 1.05rem;
+    }
+
+    .room-features {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        color: #333;
+        font-size: 0.95rem;
+    }
+
+    .feature-item i {
+        color: #d4af37;
+        font-size: 1.1rem;
+        width: 20px;
+        text-align: center;
+    }
+
+    .room-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 2rem;
+        border-top: 2px solid #f0f0f0;
+        margin-top: auto;
+    }
+
+    .room-price {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .price-label {
+        font-size: 0.9rem;
+        color: #999;
+    }
+
+    .price-amount {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        color: #d4af37;
+        font-weight: 700;
+    }
+
+    .price-period {
+        font-size: 1rem;
+        color: #666;
+    }
+
+    .original-price {
+        font-size: 0.75rem;
+        color: #999;
+        margin-top: 0.3rem;
+    }
+
+    .book-btn {
+        padding: 1rem 2.5rem;
+        background: #1a1a1a;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .book-btn:hover {
+        background: #d4af37;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+    }
+
+    .loading {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #666;
+    }
+
+    .no-rooms {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #999;
+    }
+
+    .no-rooms i {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 1rem;
+    }
+
+    .no-rooms h3 {
+        font-size: 1.8rem;
+        color: #666;
+        margin-bottom: 1rem;
+    }
+
+    .no-rooms p {
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 968px) {
+        .currency-selector {
+            position: static;
+            margin: 2rem auto;
+            width: fit-content;
+        }
+
+        .room-card {
+            grid-template-columns: 1fr;
+            min-height: auto;
+        }
+
+        .room-card:nth-child(even) .room-image,
+        .room-card:nth-child(even) .room-details {
+            order: 0;
+        }
+
+        .room-image {
+            min-height: 300px;
+        }
+
+        .booking-hero h1 {
+            font-size: 2.5rem;
+        }
+
+        .room-title {
+            font-size: 2rem;
+        }
+
+        .room-features {
+            grid-template-columns: 1fr;
+        }
+
+        .room-footer {
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: stretch;
+        }
+
+        .book-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-hero">
+    <div class="booking-hero-content">
+        <h1>Select Your Perfect Room</h1>
+        <p>Choose from our carefully curated selection of luxurious accommodations</p>
+        <div class="location-info">
+            <i class="fas fa-map-marker-alt"></i>
+            <span id="location-name">Loading...</span>
+        </div>
+    </div>
+</div>
+
+<!-- Currency Selector -->
+<div class="currency-selector">
+    <div class="currency-button" onclick="toggleCurrencyDropdown()">
+        <i class="fas fa-exchange-alt currency-icon"></i>
+        <span id="selected-currency">GBP (£)</span>
+        <i class="fas fa-chevron-down" style="font-size: 0.8rem; color: #d4af37;"></i>
+    </div>
+    <div class="currency-dropdown" id="currency-dropdown">
+        <div class="currency-dropdown-header">
+            Select Currency
+        </div>
+        <div class="currency-options" id="currency-options">
+            <div style="text-align: center; padding: 1rem; color: #999;">
+                Loading currencies...
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="rooms-container">
+    <div class="section-header">
+        <h2>Available Room Types</h2>
+        <p>Each room is designed with your comfort in mind, featuring premium amenities and elegant furnishings</p>
+    </div>
+
+    <div class="rooms-grid" id="rooms-grid">
+        <div class="loading">
+            <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #d4af37;"></i>
+            <p style="margin-top: 1rem;">Loading available rooms...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Only 7 currencies supported - HARDCODED FALLBACK
+    const DEFAULT_CURRENCIES = [
+        { code: 'GBP', symbol: '£', name: 'British Pound', flag: '🇬🇧', rate: 1.0000 },
+        { code: 'USD', symbol: '$', name: 'US Dollar', flag: '🇺🇸', rate: 1.2700 },
+        { code: 'EUR', symbol: '€', name: 'Euro', flag: '🇪🇺', rate: 1.1700 },
+        { code: 'AUD', symbol: 'A$', name: 'Australian Dollar', flag: '🇦🇺', rate: 2.0100 },
+        { code: 'INR', symbol: '₹', name: 'Indian Rupee', flag: '🇮🇳', rate: 106.5000 },
+        { code: 'CNY', symbol: '¥', name: 'Chinese Yuan', flag: '🇨🇳', rate: 9.2100 },
+        { code: 'CAD', symbol: 'C$', name: 'Canadian Dollar', flag: '🇨🇦', rate: 1.7800 }
+    ];
+
+    let currencies = [...DEFAULT_CURRENCIES];
+    let selectedCurrency = currencies[0];
+    let roomsData = [];
+    let hasLoadedRooms = false;
+
+    const standardFeatures = [
+        { icon: 'fas fa-bed', text: 'Luxury Bedding' },
+        { icon: 'fas fa-wifi', text: 'High-Speed WiFi' },
+        { icon: 'fas fa-tv', text: 'Smart TV' },
+        { icon: 'fas fa-concierge-bell', text: '24/7 Room Service' },
+        { icon: 'fas fa-swimming-pool', text: 'Pool Access' },
+        { icon: 'fas fa-dumbbell', text: 'Fitness Center' },
+        { icon: 'fas fa-spa', text: 'Spa Access' },
+        { icon: 'fas fa-parking', text: 'Free Parking' }
+    ];
+
+    // Initialize currency dropdown
+    async function initCurrencyDropdown() {
+        console.log('Initializing currency dropdown...');
+        
+        // First, render the default currencies immediately
+        renderCurrencyOptions();
+        
+        // Then try to fetch from API to get updated rates
+        try {
+            const response = await fetch('/api/currencies');
+            console.log('Currency API response status:', response.status);
+            
+            if (response.ok) {
+                const data = await response.json();
+                console.log('Currencies from API:', data);
+                
+                if (data && Array.isArray(data) && data.length > 0) {
+                    currencies = data;
+                    selectedCurrency = currencies[0];
+                    renderCurrencyOptions();
+                    
+                    // Update prices if rooms are already loaded
+                    if (roomsData.length > 0) {
+                        renderRooms(roomsData);
+                    }
+                    
+                    console.log('Currencies loaded from API successfully');
+                } else {
+                    console.log('Using default currencies (API returned empty)');
+                }
+            } else {
+                console.log('Using default currencies (API error)');
+            }
+        } catch (error) {
+            console.error('Error loading currencies from API:', error);
+            console.log('Using default currencies (catch block)');
+        }
+    }
+
+    function renderCurrencyOptions() {
+        const optionsContainer = document.getElementById('currency-options');
+        
+        if (!currencies || currencies.length === 0) {
+            currencies = [...DEFAULT_CURRENCIES];
+        }
+        
+        optionsContainer.innerHTML = currencies.map(currency => `
+            <div class="currency-option ${currency.code === selectedCurrency.code ? 'active' : ''}" 
+                 onclick="selectCurrency('${currency.code}')">
+                <span class="currency-flag">${currency.flag}</span>
+                <div class="currency-details">
+                    <div class="currency-code">${currency.code}</div>
+                    <div class="currency-name">${currency.name}</div>
+                </div>
+                <span class="currency-symbol">${currency.symbol}</span>
+            </div>
+        `).join('');
+        
+        console.log('Currency options rendered:', currencies.length, 'currencies');
+    }
+
+    function toggleCurrencyDropdown() {
+        const dropdown = document.getElementById('currency-dropdown');
+        dropdown.classList.toggle('active');
+    }
+
+    document.addEventListener('click', function(event) {
+        const selector = document.querySelector('.currency-selector');
+        if (selector && !selector.contains(event.target)) {
+            const dropdown = document.getElementById('currency-dropdown');
+            if (dropdown) {
+                dropdown.classList.remove('active');
+            }
+        }
+    });
+
+    function selectCurrency(currencyCode) {
+        console.log('Selecting currency:', currencyCode);
+        
+        selectedCurrency = currencies.find(c => c.code === currencyCode);
+        
+        if (!selectedCurrency) {
+            console.error('Currency not found:', currencyCode);
+            return;
+        }
+        
+        document.getElementById('selected-currency').textContent = `${selectedCurrency.code} (${selectedCurrency.symbol})`;
+        
+        // Update active state
+        document.querySelectorAll('.currency-option').forEach(option => {
+            option.classList.remove('active');
+        });
+        
+        // Find and activate the clicked option
+        const clickedOption = event.currentTarget;
+        if (clickedOption) {
+            clickedOption.classList.add('active');
+        }
+        
+        // Close dropdown
+        document.getElementById('currency-dropdown').classList.remove('active');
+        
+        // Re-render rooms with new currency
+        if (roomsData.length > 0) {
+            console.log('Re-rendering rooms with currency:', selectedCurrency.code);
+            renderRooms(roomsData);
+        }
+    }
+
+    function convertPrice(gbpPrice) {
+        if (!selectedCurrency || !selectedCurrency.rate) {
+            console.error('Invalid currency or rate');
+            return gbpPrice;
+        }
+        const converted = gbpPrice * selectedCurrency.rate;
+        return converted.toFixed(2);
+    }
+
+    function formatPrice(price) {
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(price);
+    }
+
+    function createFeatureHTML(feature) {
+        return `
+            <div class="feature-item">
+                <i class="${feature.icon}"></i>
+                <span>${feature.text}</span>
+            </div>
+        `;
+    }
+
+    function createRoomCard(room) {
+        const featuresHTML = standardFeatures.map(feature => createFeatureHTML(feature)).join('');
+        const roomTitle = `${room.room_type} Suite`;
+        const badge = room.no_of_rooms > 5 ? 'Available' : 'Limited';
+        
+        const imageUrl = `/static/images/rooms/${room.room_image}`;
+        
+        const convertedPrice = convertPrice(room.normal_price);
+        const formattedPrice = formatPrice(convertedPrice);
+        
+        const originalPriceHTML = selectedCurrency.code !== 'GBP' 
+            ? `<div class="original-price">≈ £${room.normal_price} GBP</div>` 
+            : '';
+        
+        return `
+            <div class="room-card">
+                <div class="room-image" style="background-image: url('${imageUrl}')">
+                    <div class="room-badge">${badge}</div>
+                </div>
+                <div class="room-details">
+                    <div class="room-type">${room.room_type}</div>
+                    <h3 class="room-title">${roomTitle}</h3>
+                    <p class="room-description">${room.description}</p>
+                    
+                    <div class="room-features">
+                        ${featuresHTML}
+                    </div>
+
+                    <div class="room-footer">
+                        <div class="room-price">
+                            <span class="price-label">Starting from</span>
+                            <div>
+                                <span class="price-amount">${selectedCurrency.symbol}${formattedPrice}</span>
+                                <span class="price-period">/night</span>
+                            </div>
+                            ${originalPriceHTML}
+                            <small style="color: #999; margin-top: 0.5rem;">
+                                <i class="fas fa-users"></i> ${room.occupancy} • ${room.no_of_rooms} rooms available
+                            </small>
+                        </div>
+                        <button class="book-btn" onclick="bookRoom(${room.roomid})">
+                            <i class="fas fa-calendar-check"></i> Book Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderRooms(rooms) {
+        console.log('=== RENDER ROOMS CALLED ===');
+        console.log('Rendering', rooms.length, 'rooms');
+        
+        const roomsGrid = document.getElementById('rooms-grid');
+        
+        // Clear the grid completely
+        roomsGrid.innerHTML = '';
+        
+        // Render each room
+        rooms.forEach(room => {
+            const roomCard = createRoomCard(room);
+            roomsGrid.innerHTML += roomCard;
+        });
+        
+        console.log('Finished rendering rooms');
+    }
+
+    async function loadRooms() {
+        console.log('=== LOAD ROOMS CALLED ===');
+        
+        // PREVENT MULTIPLE LOADS - CRITICAL FIX
+        if (hasLoadedRooms) {
+            console.log('Rooms already loaded, skipping...');
+            return;
+        }
+        
+        hasLoadedRooms = true;
+        console.log('Loading rooms for the first time...');
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const location = urlParams.get('location') || 'Aberdeen';
+        const decodedLocation = decodeURIComponent(location);
+        
+        document.getElementById('location-name').textContent = decodedLocation;
+        
+        const roomsGrid = document.getElementById('rooms-grid');
+        
+        try {
+            console.log('Fetching from:', `/get_rooms?location=${encodeURIComponent(decodedLocation)}`);
+            const response = await fetch(`/get_rooms?location=${encodeURIComponent(decodedLocation)}`);
+            console.log('API Response status:', response.status);
+            
+            const rooms = await response.json();
+            console.log('API returned:', rooms.length, 'rooms');
+            console.log('Room IDs:', rooms.map(r => r.roomid));
+            
+            if (rooms && rooms.length > 0) {
+                roomsData = rooms;
+                renderRooms(rooms);
+            } else {
+                roomsGrid.innerHTML = `
+                    <div class="no-rooms">
+                        <i class="fas fa-bed"></i>
+                        <h3>No rooms available at this location</h3>
+                        <p>Please try another location or contact us for assistance.</p>
+                        <a href="/location" class="book-btn" style="display: inline-block; margin-top: 1rem; text-decoration: none;">
+                            <i class="fas fa-arrow-left"></i> Back to Locations
+                        </a>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Error loading rooms:', error);
+            roomsGrid.innerHTML = `
+                <div class="no-rooms">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Error loading rooms</h3>
+                    <p>Please try again later or contact support.</p>
+                    <button class="book-btn" onclick="retryLoadRooms()" style="margin-top: 1rem;">
+                        <i class="fas fa-redo"></i> Try Again
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    // Separate function for retrying
+    function retryLoadRooms() {
+        hasLoadedRooms = false;
+        loadRooms();
+    }
+
+    function bookRoom(roomId) {
+        {% if logged_in %}
+        window.location.href = '/booking/' + roomId;
+        {% else %}
+        alert('Please login to book a room');
+        window.location.href = '/login';
+        {% endif %}
+    }
+
+    // Initialize on page load - SINGLE EVENT LISTENER
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('=== PAGE LOADED ===');
+        console.log('Initializing currency dropdown and loading rooms...');
+        
+        // Initialize currency dropdown first
+        initCurrencyDropdown();
+        
+        // Load rooms after a short delay to ensure everything is ready
+        setTimeout(() => {
+            loadRooms();
+        }, 100);
+    });
+</script>
+{% endblock %}

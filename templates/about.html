@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - World Hotel {% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;600;700&display=swap');
+
+    body {
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .about-hero {
+        height: 70vh;
+        background: linear-gradient(135deg, #1a1a1a 0%, #3d3d3d 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .about-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 10px,
+            rgba(212, 175, 55, 0.03) 10px,
+            rgba(212, 175, 55, 0.03) 20px
+        );
+        animation: slideBackground 20s linear infinite;
+    }
+
+    @keyframes slideBackground {
+        0% {
+            transform: translate(0, 0);
+        }
+        100% {
+            transform: translate(50px, 50px);
+        }
+    }
+
+    .about-hero-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        color: #fff;
+        max-width: 800px;
+        padding: 2rem;
+    }
+
+    .about-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #d4af37;
+        letter-spacing: 3px;
+        animation: fadeInDown 1s ease-out;
+    }
+
+    .about-hero p {
+        font-size: 1.3rem;
+        line-height: 1.8;
+        opacity: 0.9;
+        font-weight: 300;
+        animation: fadeInUp 1s ease-out 0.3s both;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .story-section {
+        max-width: 1200px;
+        margin: 6rem auto;
+        padding: 0 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+    }
+
+    .story-image {
+        position: relative;
+    }
+
+    .story-image-placeholder {
+        width: 100%;
+        height: 500px;
+        background: linear-gradient(135deg, #d4af37 0%, #f4d88a 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .story-image-placeholder::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+        0% {
+            left: -100%;
+        }
+        100% {
+            left: 100%;
+        }
+    }
+
+    .story-content h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 3rem;
+        color: #1a1a1a;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+    }
+
+    .story-content p {
+        font-size: 1.05rem;
+        line-height: 2;
+        color: #555;
+        margin-bottom: 1.5rem;
+        font-weight: 300;
+    }
+
+    .story-content .highlight {
+        color: #d4af37;
+        font-weight: 600;
+    }
+
+    .values-section {
+        background: #f9f9f9;
+        padding: 6rem 2rem;
+    }
+
+    .values-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .values-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+
+    .values-header h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 3rem;
+        color: #1a1a1a;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .values-header p {
+        font-size: 1.1rem;
+        color: #666;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .values-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 3rem;
+    }
+
+    .value-card {
+        background: #fff;
+        padding: 3rem 2rem;
+        border-radius: 12px;
+        text-align: center;
+        transition: all 0.4s ease;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .value-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #d4af37, #f4d88a);
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+    }
+
+    .value-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .value-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .value-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        transition: transform 0.4s ease;
+    }
+
+    .value-card:hover .value-icon {
+        transform: scale(1.1);
+    }
+
+    .value-card h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.8rem;
+        color: #1a1a1a;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .value-card p {
+        font-size: 0.95rem;
+        line-height: 1.8;
+        color: #666;
+        font-weight: 300;
+    }
+
+    .stats-section {
+        max-width: 1200px;
+        margin: 6rem auto;
+        padding: 0 2rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 3rem;
+        text-align: center;
+    }
+
+    .stat-item {
+        position: relative;
+    }
+
+    .stat-number {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 4rem;
+        font-weight: 700;
+        color: #d4af37;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .stat-label {
+        font-size: 1rem;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 600;
+    }
+
+    .team-section {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        padding: 6rem 2rem;
+        color: #fff;
+    }
+
+    .team-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .team-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+
+    .team-header h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 3rem;
+        color: #d4af37;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .team-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 3rem;
+    }
+
+    .team-member {
+        text-align: center;
+        transition: transform 0.4s ease;
+    }
+
+    .team-member:hover {
+        transform: translateY(-8px);
+    }
+
+    .team-photo {
+        width: 180px;
+        height: 180px;
+        background: linear-gradient(135deg, #d4af37 0%, #f4d88a 100%);
+        border-radius: 50%;
+        margin: 0 auto 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        transition: all 0.4s ease;
+    }
+
+    .team-member:hover .team-photo {
+        box-shadow: 0 15px 50px rgba(212, 175, 55, 0.5);
+        transform: scale(1.05);
+    }
+
+    .team-member h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.6rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .team-member .role {
+        color: #d4af37;
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .team-member p {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        line-height: 1.6;
+        font-weight: 300;
+    }
+
+    .cta-section {
+        background: #fff;
+        padding: 6rem 2rem;
+        text-align: center;
+    }
+
+    .cta-content h2 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 3rem;
+        color: #1a1a1a;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+    }
+
+    .cta-content p {
+        font-size: 1.1rem;
+        color: #666;
+        margin-bottom: 2.5rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .cta-btn {
+        display: inline-block;
+        padding: 1.2rem 3rem;
+        background: #d4af37;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .cta-btn:hover {
+        background: #c4a137;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(212, 175, 55, 0.5);
+    }
+
+    @media (max-width: 968px) {
+        .about-hero h1 {
+            font-size: 3rem;
+        }
+
+        .story-section {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        .story-content h2 {
+            font-size: 2.2rem;
+        }
+
+        .values-header h2,
+        .team-header h2,
+        .cta-content h2 {
+            font-size: 2.2rem;
+        }
+
+        .stats-grid {
+            gap: 2rem;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about-hero">
+    <div class="about-hero-content">
+        <h1>Our Story</h1>
+        <p>Where timeless elegance meets modern luxury. We've been crafting unforgettable experiences for discerning travelers since 1985.</p>
+    </div>
+</div>
+
+<div class="story-section">
+    <div class="story-image">
+        <div class="story-image-placeholder">🏛️</div>
+    </div>
+    <div class="story-content">
+        <h2>A Legacy of Excellence</h2>
+        <p>Founded over <span class="highlight">three decades ago</span>, World Hotel began with a simple vision to create spaces where memories are made and dreams come alive.</p>
+        <p>What started as a single boutique property has blossomed into a prestigious collection of <span class="highlight">17 distinctive locations</span>, each carefully chosen for its unique charm and character.</p>
+        <p>Our commitment to exceptional service, attention to detail, and genuine hospitality has earned us recognition as one of the world's premier luxury hotel groups.</p>
+    </div>
+</div>
+
+<div class="values-section">
+    <div class="values-container">
+        <div class="values-header">
+            <h2>Our Core Values</h2>
+            <p>The principles that guide everything we do</p>
+        </div>
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon">✨</div>
+                <h3>Excellence</h3>
+                <p>We pursue perfection in every detail, from the softness of our linens to the warmth of our welcome.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">🤝</div>
+                <h3>Integrity</h3>
+                <p>Honesty and transparency form the foundation of our relationships with guests and partners alike.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">💎</div>
+                <h3>Luxury</h3>
+                <p>We believe true luxury is found in personalized experiences and genuine care for our guests.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">🌍</div>
+                <h3>Sustainability</h3>
+                <p>Protecting our planet for future generations while providing exceptional comfort today.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">🎨</div>
+                <h3>Innovation</h3>
+                <p>Constantly evolving to exceed expectations while honoring timeless traditions of hospitality.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon">❤️</div>
+                <h3>Passion</h3>
+                <p>Our team's genuine love for hospitality shines through in every guest interaction.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="stats-section">
+    <div class="stats-grid">
+        <div class="stat-item">
+            <span class="stat-number">17</span>
+            <span class="stat-label">Locations</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">2,500+</span>
+            <span class="stat-label">Rooms</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">500K+</span>
+            <span class="stat-label">Happy Guests</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">38+</span>
+            <span class="stat-label">Years of Service</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-number">98%</span>
+            <span class="stat-label">Satisfaction Rate</span>
+        </div>
+    </div>
+</div>
+
+<div class="team-section">
+    <div class="team-container">
+        <div class="team-header">
+            <h2>Meet Our Leadership</h2>
+            <p>Dedicated professionals committed to your exceptional experience</p>
+        </div>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="team-photo">👨‍💼</div>
+                <h3>James Anderson</h3>
+                <div class="role">CEO & Founder</div>
+                <p>Visionary leader with 40 years in luxury hospitality</p>
+            </div>
+            <div class="team-member">
+                <div class="team-photo">👩‍💼</div>
+                <h3>Sarah Mitchell</h3>
+                <div class="role">Chief Operations Officer</div>
+                <p>Ensuring excellence across all our properties</p>
+            </div>
+            <div class="team-member">
+                <div class="team-photo">👨‍🍳</div>
+                <h3>Marco Rossi</h3>
+                <div class="role">Executive Chef</div>
+                <p>Michelin-starred culinary artist and innovator</p>
+            </div>
+            <div class="team-member">
+                <div class="team-photo">👩‍💻</div>
+                <h3>Emily Chen</h3>
+                <div class="role">Guest Experience Director</div>
+                <p>Crafting memorable moments for every guest</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <div class="cta-content">
+        <h2>Experience Luxury Today</h2>
+        <p>Join thousands of satisfied guests who have made World Hotel their home away from home.</p>
+        <a href="/location" class="cta-btn">Explore Our Locations</a>
+    </div>
+</div>
+{% endblock %}

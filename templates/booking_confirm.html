@@ -1,0 +1,1039 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Booking - World Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+
+    body {
+        font-family: 'Lato', sans-serif;
+        background: #f5f5f5;
+    }
+
+    .booking-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 2rem;
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 2rem;
+    }
+
+    .booking-form-section {
+        background: #fff;
+        padding: 2.5rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        color: #1a1a1a;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .section-title i {
+        color: #d4af37;
+    }
+
+    /* Currency Selector in Confirm Page */
+    .currency-selector-inline {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border: 2px solid #e5e5e5;
+    }
+
+    .currency-selector-inline label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .currency-select {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        border: 2px solid #e5e5e5;
+        border-radius: 8px;
+        font-size: 1rem;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .currency-select:focus {
+        outline: none;
+        border-color: #d4af37;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        border: 2px solid #e5e5e5;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #d4af37;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .room-info-card {
+        background: #fff;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 2rem;
+        height: fit-content;
+    }
+
+    .room-image-preview {
+        width: 100%;
+        height: 200px;
+        background: #f0f0f0;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+    }
+
+    .room-image-preview::after {
+        content: '\f236';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: 'Font Awesome 5 Free';
+        font-size: 3rem;
+        color: #ddd;
+        font-weight: 900;
+    }
+
+    .room-image-preview[style*="background-image"]::after {
+        display: none;
+    }
+
+    .room-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+
+    .room-location {
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .discount-badge {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: #fff;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: inline-block;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 10px rgba(40, 167, 69, 0.3);
+    }
+
+    .price-breakdown {
+        border-top: 2px solid #f0f0f0;
+        padding-top: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+        color: #666;
+    }
+
+    .price-row.discount {
+        color: #28a745;
+        font-weight: 600;
+    }
+
+    .price-row.total {
+        font-weight: 700;
+        font-size: 1.3rem;
+        color: #1a1a1a;
+        padding-top: 1rem;
+        margin-top: 0.5rem;
+        border-top: 2px solid #f0f0f0;
+    }
+
+    .price-row.total .amount {
+        color: #d4af37;
+    }
+
+    .original-currency-note {
+        font-size: 0.75rem;
+        color: #999;
+        font-style: italic;
+        margin-top: 0.3rem;
+        text-align: right;
+    }
+
+    .continue-btn {
+        width: 100%;
+        padding: 1.2rem;
+        background: #d4af37;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .continue-btn:hover {
+        background: #c19b2e;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .continue-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        border-left: 4px solid #d4af37;
+        padding: 1rem 1.2rem;
+        border-radius: 4px;
+        margin-top: 1.5rem;
+    }
+
+    .info-box p {
+        margin: 0.5rem 0;
+        color: #666;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-box i {
+        color: #d4af37;
+        width: 20px;
+    }
+
+    .discount-info-box {
+        background: #d4edda;
+        border-left: 4px solid #28a745;
+        padding: 1rem 1.2rem;
+        border-radius: 4px;
+        margin-top: 1rem;
+    }
+
+    .discount-info-box p {
+        margin: 0.5rem 0;
+        color: #155724;
+        font-size: 0.9rem;
+    }
+
+    /* Popup Modal */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: #fff;
+        padding: 2.5rem;
+        border-radius: 15px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.3s ease;
+        position: relative;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .modal-icon {
+        font-size: 3rem;
+    }
+
+    .modal-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        color: #1a1a1a;
+        margin: 0;
+    }
+
+    .modal-body {
+        margin-bottom: 2rem;
+    }
+
+    .fee-details {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin: 1rem 0;
+    }
+
+    .fee-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        font-size: 1rem;
+    }
+
+    .fee-row.highlight {
+        font-weight: 700;
+        color: #d4af37;
+        font-size: 1.1rem;
+        padding-top: 1rem;
+        margin-top: 0.5rem;
+        border-top: 2px solid #e0e0e0;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .modal-btn {
+        flex: 1;
+        padding: 1rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .modal-btn-primary {
+        background: #d4af37;
+        color: #fff;
+    }
+
+    .modal-btn-primary:hover {
+        background: #c19b2e;
+        transform: translateY(-2px);
+    }
+
+    .modal-btn-secondary {
+        background: #e0e0e0;
+        color: #333;
+    }
+
+    .modal-btn-secondary:hover {
+        background: #d0d0d0;
+    }
+
+    @media (max-width: 968px) {
+        .booking-container {
+            grid-template-columns: 1fr;
+        }
+
+        .room-info-card {
+            position: static;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-content {
+            padding: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-container">
+    <!-- Booking Form -->
+    <div class="booking-form-section">
+        <h2 class="section-title">
+            <i class="fas fa-calendar-check"></i>
+            Complete Your Booking
+        </h2>
+
+        <!-- Currency Selector -->
+        <div class="currency-selector-inline">
+            <label for="currencySelect">
+                <i class="fas fa-exchange-alt"></i> Select Currency
+            </label>
+            <select id="currencySelect" class="currency-select" onchange="changeCurrency()">
+                <option value="">Loading currencies...</option>
+            </select>
+        </div>
+
+        <form id="bookingForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-calendar-alt"></i> Check-in Date
+                    </label>
+                    <input type="date" class="form-control" id="checkinDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-calendar-alt"></i> Check-out Date
+                    </label>
+                    <input type="date" class="form-control" id="checkoutDate" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i> Number of Adults
+                    </label>
+                    <select class="form-control" id="adults" required>
+                        <option value="">Select guests</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-moon"></i> Number of Nights
+                    </label>
+                    <input type="text" class="form-control" id="nights" readonly value="0">
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p><i class="fas fa-info-circle"></i> <strong>Important Information:</strong></p>
+                <p><i class="fas fa-clock"></i> Check-in: 3:00 PM | Check-out: 11:00 AM</p>
+                <p><i class="fas fa-calendar-check"></i> Bookings can be made up to 3 months in advance</p>
+                <p><i class="fas fa-id-card"></i> Valid ID required at check-in</p>
+            </div>
+
+            <div class="discount-info-box" style="display: none;" id="discountInfoBox">
+                <p><strong>🎉 Early Booking Discount Applied!</strong></p>
+                <p id="discountMessage"></p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Room Summary -->
+    <div class="room-info-card">
+        <div class="room-image-preview" id="roomImage"></div>
+        
+        <h3 class="room-name" id="roomName">Loading...</h3>
+        <p class="room-location">
+            <i class="fas fa-map-marker-alt"></i>
+            <span id="roomLocation">Loading...</span>
+        </p>
+
+        <div id="discountBadgeContainer" style="display: none;">
+            <span class="discount-badge" id="discountBadge">🎉 0% Early Booking Discount</span>
+        </div>
+
+        <div class="price-breakdown">
+            <div class="price-row">
+                <span>Base Price</span>
+                <span id="basePrice">£0.00</span>
+            </div>
+            <div class="price-row" id="extraGuestRow" style="display: none;">
+                <span>Extra Guest Fee (10% of Std Room)</span>
+                <span id="extraGuestFee">£0.00</span>
+            </div>
+            <div class="price-row">
+                <span>Service Fee</span>
+                <span id="serviceFee">£0.00</span>
+            </div>
+            <div class="price-row">
+                <span>Subtotal</span>
+                <span id="subtotal">£0.00</span>
+            </div>
+            <div class="price-row discount" id="discountRow" style="display: none;">
+                <span>Early Booking Discount (<span id="discountPercent">0</span>%)</span>
+                <span id="discountAmount">-£0.00</span>
+            </div>
+            <div class="price-row">
+                <span>VAT (20%)</span>
+                <span id="vat">£0.00</span>
+            </div>
+            <div class="price-row total">
+                <span>Total</span>
+                <span class="amount" id="totalPrice">£0.00</span>
+            </div>
+            <div class="original-currency-note" id="originalPriceNote" style="display: none;">
+                ≈ £<span id="totalGBP">0.00</span> GBP
+            </div>
+        </div>
+
+        <button class="continue-btn" onclick="proceedToPayment()" disabled id="continueBtn">
+            <i class="fas fa-lock"></i> Continue to Payment
+        </button>
+    </div>
+</div>
+
+<!-- Extra Guest Fee Modal -->
+<div class="modal-overlay" id="extraGuestModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-icon">💰</span>
+            <h3 class="modal-title">Extra Guest Fee Notice</h3>
+        </div>
+        <div class="modal-body">
+            <p style="color: #666; font-size: 1rem; line-height: 1.6; margin-bottom: 1rem;">
+                You have selected <strong id="modalGuestCount">0</strong> guest(s). 
+                An additional fee of <strong>10% of the Standard Room price</strong> will be charged for the extra guest(s).
+            </p>
+            
+            <div class="fee-details">
+                <div class="fee-row">
+                    <span>Standard Room Price:</span>
+                    <span id="modalStandardPrice">£0.00</span>
+                </div>
+                <div class="fee-row">
+                    <span>Extra Guest Fee (10%):</span>
+                    <span id="modalFeePerGuest">£0.00</span>
+                </div>
+                <div class="fee-row">
+                    <span>Number of Nights:</span>
+                    <span id="modalNights">0</span>
+                </div>
+                <div class="fee-row">
+                    <span>Extra Guests:</span>
+                    <span id="modalExtraGuests">0</span>
+                </div>
+                <div class="fee-row highlight">
+                    <span>Total Extra Guest Fee:</span>
+                    <span id="modalTotalFee">£0.00</span>
+                </div>
+            </div>
+            
+            <p style="color: #999; font-size: 0.9rem; margin-top: 1rem;">
+                💡 This fee will be added to your total booking cost.
+            </p>
+        </div>
+        <div class="modal-buttons">
+            <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Go Back</button>
+            <button class="modal-btn modal-btn-primary" onclick="confirmExtraGuests()">Continue Booking</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Currency data - 7 supported currencies
+    const DEFAULT_CURRENCIES = [
+        { code: 'GBP', symbol: '£', name: 'British Pound', flag: '🇬🇧', rate: 1.0000 },
+        { code: 'USD', symbol: '$', name: 'US Dollar', flag: '🇺🇸', rate: 1.2700 },
+        { code: 'EUR', symbol: '€', name: 'Euro', flag: '🇪🇺', rate: 1.1700 },
+        { code: 'AUD', symbol: 'A$', name: 'Australian Dollar', flag: '🇦🇺', rate: 2.0100 },
+        { code: 'INR', symbol: '₹', name: 'Indian Rupee', flag: '🇮🇳', rate: 106.5000 },
+        { code: 'CNY', symbol: '¥', name: 'Chinese Yuan', flag: '🇨🇳', rate: 9.2100 },
+        { code: 'CAD', symbol: 'C$', name: 'Canadian Dollar', flag: '🇨🇦', rate: 1.7800 }
+    ];
+
+    let currencies = [...DEFAULT_CURRENCIES];
+    let selectedCurrency = currencies[0]; // Default to GBP
+    let roomData = null;
+    let standardRoomPrice = 0;
+    const roomId = {{ room_id }};
+
+    // Initialize currencies
+    async function initCurrencies() {
+        console.log('Loading currencies...');
+        
+        // Render default currencies first
+        renderCurrencySelect();
+        
+        // Try to load from localStorage
+        const savedCurrency = localStorage.getItem('selectedCurrency');
+        if (savedCurrency) {
+            const saved = JSON.parse(savedCurrency);
+            selectedCurrency = currencies.find(c => c.code === saved.code) || currencies[0];
+            document.getElementById('currencySelect').value = selectedCurrency.code;
+            console.log('Restored currency from localStorage:', selectedCurrency.code);
+        }
+        
+        // Try to fetch updated rates from API
+        try {
+            const response = await fetch('/api/currencies');
+            if (response.ok) {
+                const data = await response.json();
+                if (data && data.length > 0) {
+                    currencies = data;
+                    const currentCode = selectedCurrency.code;
+                    selectedCurrency = currencies.find(c => c.code === currentCode) || currencies[0];
+                    renderCurrencySelect();
+                    document.getElementById('currencySelect').value = selectedCurrency.code;
+                    console.log('Updated currency rates from API');
+                }
+            }
+        } catch (error) {
+            console.log('Using default currency rates');
+        }
+    }
+
+    function renderCurrencySelect() {
+        const select = document.getElementById('currencySelect');
+        select.innerHTML = currencies.map(currency => `
+            <option value="${currency.code}">
+                ${currency.flag} ${currency.code} - ${currency.name} (${currency.symbol})
+            </option>
+        `).join('');
+    }
+
+    function changeCurrency() {
+        const currencyCode = document.getElementById('currencySelect').value;
+        selectedCurrency = currencies.find(c => c.code === currencyCode);
+        
+        // Save to localStorage
+        localStorage.setItem('selectedCurrency', JSON.stringify(selectedCurrency));
+        
+        console.log('Currency changed to:', selectedCurrency.code);
+        calculateBooking();
+    }
+
+    function convertPrice(gbpPrice) {
+        return gbpPrice * selectedCurrency.rate;
+    }
+
+    function formatPrice(price) {
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(price);
+    }
+
+    function formatCurrency(amount) {
+        const converted = convertPrice(amount);
+        return selectedCurrency.symbol + formatPrice(converted);
+    }
+
+    // Get max guests based on room type
+    function getMaxGuests(roomType) {
+        const type = roomType.toLowerCase();
+        if (type.includes('standard')) {
+            return 1;
+        } else if (type.includes('double')) {
+            return 2;
+        } else if (type.includes('family')) {
+            return 4;
+        }
+        return 2;
+    }
+
+    // Get FREE capacity (guests included without extra charge)
+    function getFreeCapacity(roomType) {
+        const type = roomType.toLowerCase();
+        if (type.includes('standard')) {
+            return 1;
+        } else if (type.includes('double')) {
+            return 1;
+        } else if (type.includes('family')) {
+            return 2;
+        }
+        return 1;
+    }
+
+    // Calculate early booking discount based on days in advance
+    function calculateEarlyBookingDiscount(checkinDate) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const checkin = new Date(checkinDate);
+        checkin.setHours(0, 0, 0, 0);
+        
+        const daysInAdvance = Math.floor((checkin - today) / (1000 * 60 * 60 * 24));
+        
+        console.log(`📅 Days in advance: ${daysInAdvance}`);
+        
+        if (daysInAdvance >= 80 && daysInAdvance <= 90) {
+            return { percent: 30, message: `Book 80-90 days in advance and save 30%!` };
+        } else if (daysInAdvance >= 60 && daysInAdvance <= 79) {
+            return { percent: 20, message: `Book 60-79 days in advance and save 20%!` };
+        } else if (daysInAdvance >= 45 && daysInAdvance <= 59) {
+            return { percent: 10, message: `Book 45-59 days in advance and save 10%!` };
+        } else {
+            return { percent: 0, message: '' };
+        }
+    }
+
+    // Populate adults dropdown
+    function populateAdultsDropdown(maxGuests) {
+        const adultsSelect = document.getElementById('adults');
+        adultsSelect.innerHTML = '<option value="">Select guests</option>';
+        
+        for (let i = 1; i <= maxGuests; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = i + ' Adult' + (i > 1 ? 's' : '');
+            if (i === 1) {
+                option.selected = true;
+            }
+            adultsSelect.appendChild(option);
+        }
+    }
+
+    // Fetch standard room price
+    async function fetchStandardRoomPrice(location) {
+        try {
+            const response = await fetch(`/get_rooms?location=${encodeURIComponent(location)}`);
+            const rooms = await response.json();
+            
+            const standardRoom = rooms.find(room => room.room_type.toLowerCase().includes('standard'));
+            if (standardRoom) {
+                standardRoomPrice = parseFloat(standardRoom.normal_price);
+                console.log('✅ Standard room price loaded:', standardRoomPrice);
+            } else {
+                console.warn('⚠️ No standard room found for this location');
+                standardRoomPrice = 0;
+            }
+        } catch (error) {
+            console.error('❌ Error fetching standard room price:', error);
+            standardRoomPrice = 0;
+        }
+    }
+
+    // Fetch room details
+    async function loadRoomDetails() {
+        try {
+            const response = await fetch(`/api/room/${roomId}`);
+            roomData = await response.json();
+            
+            if (roomData.error) {
+                alert('Room not found');
+                window.location.href = '/location';
+                return;
+            }
+
+            document.getElementById('roomName').textContent = roomData.room_type + ' Suite';
+            document.getElementById('roomLocation').textContent = roomData.location;
+            
+            const imageUrl = `/static/images/rooms/${roomData.room_image}`;
+            document.getElementById('roomImage').style.backgroundImage = `url('${imageUrl}')`;
+
+            const maxGuests = getMaxGuests(roomData.room_type);
+            populateAdultsDropdown(maxGuests);
+
+            await fetchStandardRoomPrice(roomData.location);
+
+        } catch (error) {
+            console.error('Error loading room:', error);
+            alert('Error loading room details');
+        }
+    }
+
+    // Set minimum and maximum dates
+    function setMinimumDates() {
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const maxDate = new Date(today);
+        maxDate.setMonth(maxDate.getMonth() + 3);
+        
+        const todayStr = today.toISOString().split('T')[0];
+        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        const maxDateStr = maxDate.toISOString().split('T')[0];
+        
+        document.getElementById('checkinDate').min = todayStr;
+        document.getElementById('checkinDate').max = maxDateStr;
+        document.getElementById('checkoutDate').min = tomorrowStr;
+        document.getElementById('checkoutDate').max = maxDateStr;
+        document.getElementById('checkinDate').value = todayStr;
+        document.getElementById('checkoutDate').value = tomorrowStr;
+    }
+
+    // Show modal with extra guest fee details
+    function showExtraGuestModal(adults, nights, extraGuestFee, extraGuests) {
+        const feePerGuestPerNight = standardRoomPrice * 0.10;
+        
+        document.getElementById('modalGuestCount').textContent = adults;
+        document.getElementById('modalStandardPrice').textContent = formatCurrency(standardRoomPrice);
+        document.getElementById('modalFeePerGuest').textContent = formatCurrency(feePerGuestPerNight) + ' per guest per night';
+        document.getElementById('modalNights').textContent = nights;
+        document.getElementById('modalExtraGuests').textContent = extraGuests;
+        document.getElementById('modalTotalFee').textContent = formatCurrency(extraGuestFee);
+        
+        document.getElementById('extraGuestModal').classList.add('active');
+    }
+
+    // Close modal
+    function closeModal() {
+        document.getElementById('extraGuestModal').classList.remove('active');
+        const freeCapacity = getFreeCapacity(roomData.room_type);
+        document.getElementById('adults').value = freeCapacity;
+        calculateBooking();
+    }
+
+    // Confirm extra guests and continue
+    function confirmExtraGuests() {
+        document.getElementById('extraGuestModal').classList.remove('active');
+        calculateBooking();
+    }
+
+    // Calculate booking
+    function calculateBooking() {
+        const checkinDate = document.getElementById('checkinDate').value;
+        const checkoutDate = document.getElementById('checkoutDate').value;
+        const adults = parseInt(document.getElementById('adults').value) || 0;
+
+        if (!checkinDate || !checkoutDate || !adults) {
+            document.getElementById('continueBtn').disabled = true;
+            return;
+        }
+
+        const checkin = new Date(checkinDate);
+        const checkout = new Date(checkoutDate);
+        const nights = Math.ceil((checkout - checkin) / (1000 * 60 * 60 * 24));
+
+        if (nights <= 0) {
+            alert('Check-out date must be after check-in date');
+            document.getElementById('continueBtn').disabled = true;
+            return;
+        }
+
+        document.getElementById('nights').value = nights + ' night' + (nights > 1 ? 's' : '');
+
+        const pricePerNight = parseFloat(roomData.normal_price);
+        const freeCapacity = getFreeCapacity(roomData.room_type);
+        let basePrice = pricePerNight * nights;
+        let extraGuestFee = 0;
+        let extraGuests = 0;
+
+        // Calculate extra guests and fee
+        if (adults > freeCapacity) {
+            extraGuests = adults - freeCapacity;
+            if (standardRoomPrice > 0) {
+                extraGuestFee = (standardRoomPrice * 0.10) * extraGuests * nights;
+            } else {
+                extraGuestFee = (pricePerNight * 0.10) * extraGuests * nights;
+            }
+        }
+        
+        const serviceFee = 15.00;
+        let subtotalBeforeDiscount = basePrice + extraGuestFee + serviceFee;
+
+        // Calculate early booking discount
+        const discount = calculateEarlyBookingDiscount(checkinDate);
+        const discountAmount = (subtotalBeforeDiscount * discount.percent) / 100;
+        const subtotalAfterDiscount = subtotalBeforeDiscount - discountAmount;
+        
+        const vat = subtotalAfterDiscount * 0.20;
+        const total = subtotalAfterDiscount + vat;
+
+        // Update discount badge and info box
+        if (discount.percent > 0) {
+            document.getElementById('discountBadgeContainer').style.display = 'block';
+            document.getElementById('discountBadge').textContent = `🎉 ${discount.percent}% Early Booking Discount`;
+            document.getElementById('discountInfoBox').style.display = 'block';
+            document.getElementById('discountMessage').textContent = `✨ ${discount.message}`;
+            
+            document.getElementById('discountRow').style.display = 'flex';
+            document.getElementById('discountPercent').textContent = discount.percent;
+            document.getElementById('discountAmount').textContent = '-' + formatCurrency(discountAmount);
+            
+            console.log(`🎉 Discount applied: ${discount.percent}% = ${formatCurrency(discountAmount)}`);
+        } else {
+            document.getElementById('discountBadgeContainer').style.display = 'none';
+            document.getElementById('discountInfoBox').style.display = 'none';
+            document.getElementById('discountRow').style.display = 'none';
+        }
+
+        // Update price display with currency conversion
+        document.getElementById('basePrice').textContent = formatCurrency(basePrice);
+        
+        const extraGuestRow = document.getElementById('extraGuestRow');
+        if (extraGuestFee > 0) {
+            extraGuestRow.style.display = 'flex';
+            document.getElementById('extraGuestFee').textContent = formatCurrency(extraGuestFee);
+        } else {
+            extraGuestRow.style.display = 'none';
+        }
+        
+        document.getElementById('serviceFee').textContent = formatCurrency(serviceFee);
+        document.getElementById('subtotal').textContent = formatCurrency(subtotalBeforeDiscount);
+        document.getElementById('vat').textContent = formatCurrency(vat);
+        document.getElementById('totalPrice').textContent = formatCurrency(total);
+
+        // Show original GBP price if not in GBP
+        if (selectedCurrency.code !== 'GBP') {
+            document.getElementById('originalPriceNote').style.display = 'block';
+            document.getElementById('totalGBP').textContent = total.toFixed(2);
+        } else {
+            document.getElementById('originalPriceNote').style.display = 'none';
+        }
+
+        document.getElementById('continueBtn').disabled = false;
+
+        // Store booking data (always in GBP for backend)
+        const bookingData = {
+            room_id: roomId,
+            room_type: roomData.room_type,
+            location: roomData.location,
+            checkin_date: checkinDate,
+            checkout_date: checkoutDate,
+            nights: nights,
+            adults: adults,
+            base_price: basePrice,
+            extra_guest_fee: extraGuestFee,
+            service_fee: serviceFee,
+            discount_percent: discount.percent,
+            discount_amount: discountAmount,
+            vat: vat,
+            total: total,
+            currency_code: selectedCurrency.code,
+            currency_symbol: selectedCurrency.symbol,
+            exchange_rate: selectedCurrency.rate
+        };
+
+        sessionStorage.setItem('bookingData', JSON.stringify(bookingData));
+    }
+
+    // Handle guest selection change
+    function handleGuestChange(newGuestCount) {
+        const freeCapacity = getFreeCapacity(roomData.room_type);
+        
+        if (newGuestCount > freeCapacity && standardRoomPrice > 0) {
+            const checkinDate = document.getElementById('checkinDate').value;
+            const checkoutDate = document.getElementById('checkoutDate').value;
+            
+            if (!checkinDate || !checkoutDate) {
+                alert('Please select check-in and check-out dates first');
+                document.getElementById('adults').value = freeCapacity;
+                return;
+            }
+            
+            const checkin = new Date(checkinDate);
+            const checkout = new Date(checkoutDate);
+            const nights = Math.ceil((checkout - checkin) / (1000 * 60 * 60 * 24));
+            
+            const extraGuests = newGuestCount - freeCapacity;
+            const extraGuestFee = (standardRoomPrice * 0.10) * extraGuests * nights;
+            
+            showExtraGuestModal(newGuestCount, nights, extraGuestFee, extraGuests);
+        } else {
+            calculateBooking();
+        }
+    }
+
+    // Proceed to payment
+    function proceedToPayment() {
+        const bookingData = sessionStorage.getItem('bookingData');
+        if (!bookingData) {
+            alert('Please complete all booking details');
+            return;
+        }
+        
+        window.location.href = `/payment/${roomId}`;
+    }
+
+    // Event listeners
+    document.getElementById('checkinDate').addEventListener('change', function() {
+        const checkin = new Date(this.value);
+        const nextDay = new Date(checkin);
+        nextDay.setDate(nextDay.getDate() + 1);
+        
+        const today = new Date();
+        const maxDate = new Date(today);
+        maxDate.setMonth(maxDate.getMonth() + 3);
+        
+        document.getElementById('checkoutDate').min = nextDay.toISOString().split('T')[0];
+        document.getElementById('checkoutDate').max = maxDate.toISOString().split('T')[0];
+        calculateBooking();
+    });
+
+    document.getElementById('checkoutDate').addEventListener('change', calculateBooking);
+    
+    document.getElementById('adults').addEventListener('change', function() {
+        handleGuestChange(parseInt(this.value));
+    });
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', function() {
+        initCurrencies();
+        setMinimumDates();
+        loadRoomDetails();
+        
+        // Small delay to ensure room data is loaded
+        setTimeout(() => {
+            calculateBooking();
+        }, 100);
+    });
+</script>
+{% endblock %}

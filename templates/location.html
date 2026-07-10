@@ -1,0 +1,580 @@
+{% extends "base.html" %}
+
+{% block title %}Our Locations - World Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .location-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 5rem 2rem;
+        text-align: center;
+        color: #fff;
+    }
+
+    .location-hero h1 {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .location-hero p {
+        font-size: 1.2rem;
+        max-width: 700px;
+        margin: 0 auto;
+        opacity: 0.95;
+        line-height: 1.8;
+    }
+
+    .locations-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 5rem 2rem;
+    }
+
+    .section-title {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+        font-size: 2.5rem;
+        color: #333;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .section-title .underline {
+        width: 100px;
+        height: 4px;
+        background: #d4af37;
+        margin: 0 auto;
+    }
+
+    .locations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2.5rem;
+        margin-top: 3rem;
+    }
+
+    .location-card {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s ease;
+        cursor: pointer;
+        position: relative;
+        text-decoration: none;
+        display: block;
+        color: inherit;
+    }
+
+    .location-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .location-image {
+        width: 100%;
+        height: 220px;
+        position: relative;
+        overflow: hidden;
+        background: #f0f0f0;
+    }
+
+    .location-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .location-card:hover .location-image img {
+        transform: scale(1.1);
+    }
+
+    /* Overlay with icon - shown on hover or when no image */
+    .location-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .location-card:hover .location-overlay {
+        opacity: 1;
+    }
+
+    /* Always show overlay if no image */
+    .location-image.no-image .location-overlay {
+        opacity: 1;
+    }
+
+    .location-icon {
+        font-size: 4rem;
+        color: #fff;
+    }
+
+    .location-details {
+        padding: 1.8rem;
+        text-align: center;
+    }
+
+    .location-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 0.8rem;
+        letter-spacing: 0.5px;
+    }
+
+    .location-info {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .location-info i {
+        font-size: 16px;
+        color: #d4af37;
+    }
+
+    .location-badge {
+        display: inline-block;
+        background: #d4af37;
+        color: #fff;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .contact-cta {
+        background: #f8f9fa;
+        padding: 4rem 2rem;
+        text-align: center;
+        margin-top: 4rem;
+    }
+
+    .contact-cta h3 {
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+
+    .contact-cta p {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .contact-cta .btn {
+        padding: 1rem 2.5rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .contact-cta .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    @media (max-width: 768px) {
+        .location-hero h1 {
+            font-size: 2rem;
+        }
+
+        .location-hero p {
+            font-size: 1rem;
+        }
+
+        .section-title h2 {
+            font-size: 1.8rem;
+        }
+
+        .locations-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .location-image {
+            height: 180px;
+        }
+
+        .location-icon {
+            font-size: 3rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="location-hero">
+    <h1>Our Premium Locations</h1>
+    <p>Experience luxury hospitality across 17 carefully selected cities. Each location offers world-class amenities and unforgettable experiences.</p>
+</div>
+
+<div class="locations-container">
+    <div class="section-title">
+        <h2>Explore Our Locations</h2>
+        <div class="underline"></div>
+    </div>
+
+    <div class="locations-grid">
+        <!-- Aberdeen -->
+        <a href="{% if logged_in %}/book?location=Aberdeen{% else %}/login?redirect=/book?location=Aberdeen{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/aberdeen.jpg') }}" alt="Aberdeen" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-hotel"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Aberdeen</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Belfast -->
+        <a href="{% if logged_in %}/book?location=Belfast{% else %}/login?redirect=/book?location=Belfast{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/belfast.jpg') }}" alt="Belfast" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-city"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Belfast</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Birmingham -->
+        <a href="{% if logged_in %}/book?location=Birmingham{% else %}/login?redirect=/book?location=Birmingham{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/birmingham.jpg') }}" alt="Birmingham" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-building"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Birmingham</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Bournemouth -->
+        <a href="{% if logged_in %}/book?location=Bournemouth{% else %}/login?redirect=/book?location=Bournemouth{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/bournemouth.jpg') }}" alt="Bournemouth" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-umbrella-beach"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Bournemouth</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Bristol -->
+        <a href="{% if logged_in %}/book?location=Bristol{% else %}/login?redirect=/book?location=Bristol{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/bristol.jpg') }}" alt="Bristol" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-landmark"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Bristol</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Cardiff -->
+        <a href="{% if logged_in %}/book?location=Cardiff{% else %}/login?redirect=/book?location=Cardiff{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/cardiff.jpg') }}" alt="Cardiff" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-tree"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Cardiff</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Edinburgh -->
+        <a href="{% if logged_in %}/book?location=Edinburgh{% else %}/login?redirect=/book?location=Edinburgh{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/edinburgh.jpg') }}" alt="Edinburgh" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-monument"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Edinburgh</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Glasgow -->
+        <a href="{% if logged_in %}/book?location=Glasgow{% else %}/login?redirect=/book?location=Glasgow{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/glasgow.jpg') }}" alt="Glasgow" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-water"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Glasgow</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Kent -->
+        <a href="{% if logged_in %}/book?location=Kent{% else %}/login?redirect=/book?location=Kent{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/kent.jpg') }}" alt="Kent" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-leaf"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Kent</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- London -->
+        <a href="{% if logged_in %}/book?location=London{% else %}/login?redirect=/book?location=London{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/london.jpg') }}" alt="London" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-crown"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">London</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Popular</span>
+            </div>
+        </a>
+
+        <!-- Manchester -->
+        <a href="{% if logged_in %}/book?location=Manchester{% else %}/login?redirect=/book?location=Manchester{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/manchester.jpg') }}" alt="Manchester" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-futbol"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Manchester</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Newcastle -->
+        <a href="{% if logged_in %}/book?location=Newcastle{% else %}/login?redirect=/book?location=Newcastle{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/newcastle.jpg') }}" alt="Newcastle" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-bridge"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Newcastle</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Norwich -->
+        <a href="{% if logged_in %}/book?location=Norwich{% else %}/login?redirect=/book?location=Norwich{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/norwich.jpg') }}" alt="Norwich" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-church"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Norwich</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Nottingham -->
+        <a href="{% if logged_in %}/book?location=Nottingham{% else %}/login?redirect=/book?location=Nottingham{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/nottingham.jpg') }}" alt="Nottingham" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-archway"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Nottingham</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Oxford -->
+        <a href="{% if logged_in %}/book?location=Oxford{% else %}/login?redirect=/book?location=Oxford{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/oxford.jpg') }}" alt="Oxford" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-university"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Oxford</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Plymouth -->
+        <a href="{% if logged_in %}/book?location=Plymouth{% else %}/login?redirect=/book?location=Plymouth{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/plymouth.jpg') }}" alt="Plymouth" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-anchor"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Plymouth</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+
+        <!-- Swansea -->
+        <a href="{% if logged_in %}/book?location=Swansea{% else %}/login?redirect=/book?location=Swansea{% endif %}" class="location-card">
+            <div class="location-image">
+                <img src="{{ url_for('static', filename='images/location/swansea.jpg') }}" alt="Swansea" onerror="this.parentElement.classList.add('no-image')">
+                <div class="location-overlay">
+                    <div class="location-icon"><i class="fas fa-water"></i></div>
+                </div>
+            </div>
+            <div class="location-details">
+                <h3 class="location-name">Swansea</h3>
+                <div class="location-info">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>UK</span>
+                </div>
+                <span class="location-badge">Explore</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="contact-cta">
+    <h3>Ready to Experience Luxury?</h3>
+    <p>Contact us to find the perfect location for your stay. Our team is ready to assist you with bookings and inquiries.</p>
+    <a href="/contact" class="btn"><i class="fas fa-envelope"></i> Contact Us Today</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add JavaScript to handle location card clicks
+document.addEventListener('DOMContentLoaded', function() {
+    // Add click event to all location cards
+    document.querySelectorAll('.location-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Check if user is logged in
+            if (!{{ 'true' if logged_in else 'false' }}) {
+                // Store the intended URL in sessionStorage before redirecting to login
+                const href = this.getAttribute('href');
+                const loginUrl = href.replace('/book?', '/login?redirect=/book?');
+                this.setAttribute('href', loginUrl);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

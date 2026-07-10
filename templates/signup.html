@@ -1,0 +1,523 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - World Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    main {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 2rem;
+    }
+
+    .signup-container {
+        width: 100%;
+        max-width: 550px;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .signup-header {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        padding: 2rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px 20px 0 0;
+    }
+
+    .signup-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(212,175,55,0.1)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .signup-icon {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .signup-header h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        color: #d4af37;
+        margin-bottom: 0.3rem;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+
+    .signup-header p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.9rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .signup-body {
+        padding: 2rem 2.5rem;
+    }
+
+    .signup-body::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .signup-body::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .signup-body::-webkit-scrollbar-thumb {
+        background: #d4af37;
+        border-radius: 10px;
+    }
+
+    .signup-body::-webkit-scrollbar-thumb:hover {
+        background: #b8962f;
+    }
+
+    .form-group {
+        margin-bottom: 1.2rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.4rem;
+        font-size: 0.9rem;
+    }
+
+    .form-label .required {
+        color: #f5576c;
+        margin-left: 0.2rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #d4af37;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .form-input::placeholder {
+        color: #999;
+    }
+
+    .form-input.error {
+        border-color: #f5576c;
+    }
+
+    .input-icon-wrapper {
+        position: relative;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        font-size: 1.1rem;
+    }
+
+    .input-icon-wrapper .form-input {
+        padding-left: 3rem;
+    }
+
+    .password-strength {
+        margin-top: 0.5rem;
+        height: 4px;
+        background: #e0e0e0;
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .password-strength-bar {
+        height: 100%;
+        width: 0%;
+        transition: all 0.3s;
+        background: #e0e0e0;
+    }
+
+    .password-strength-bar.weak {
+        width: 33%;
+        background: #f5576c;
+    }
+
+    .password-strength-bar.medium {
+        width: 66%;
+        background: #ffa726;
+    }
+
+    .password-strength-bar.strong {
+        width: 100%;
+        background: #66bb6a;
+    }
+
+    .password-strength-text {
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+        color: #666;
+    }
+
+    .error-text {
+        color: #f5576c;
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+        display: none;
+    }
+
+    .checkbox-group {
+        margin-bottom: 1.2rem;
+    }
+
+    .checkbox-wrapper {
+        display: flex;
+        align-items: start;
+        gap: 0.8rem;
+    }
+
+    .checkbox-input {
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+        cursor: pointer;
+        accent-color: #d4af37;
+        margin-top: 0.2rem;
+    }
+
+    .checkbox-label {
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        cursor: pointer;
+    }
+
+    .checkbox-label a {
+        color: #f5576c;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+    .checkbox-label a:hover {
+        color: #d4af37;
+    }
+
+    .checkbox-error {
+        color: #f5576c;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: none;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+    }
+
+    .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .login-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e0e0e0;
+        color: #666;
+    }
+
+    .login-link a {
+        color: #f5576c;
+        font-weight: 700;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .login-link a:hover {
+        color: #d4af37;
+    }
+
+    .error-message {
+        background: #fee;
+        color: #c33;
+        padding: 0.8rem;
+        border-radius: 8px;
+        margin-bottom: 1.2rem;
+        font-size: 0.85rem;
+        display: none;
+    }
+
+    .success-message {
+        background: #efe;
+        color: #3c3;
+        padding: 0.8rem;
+        border-radius: 8px;
+        margin-bottom: 1.2rem;
+        font-size: 0.85rem;
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        main {
+            padding: 2rem 1rem;
+        }
+
+        .signup-header {
+            padding: 1.5rem 1.5rem;
+        }
+
+        .signup-header h2 {
+            font-size: 1.8rem;
+        }
+
+        .signup-body {
+            padding: 1.5rem 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="signup-container">
+    <div class="signup-header">
+        <div class="signup-icon">🏨</div>
+        <h2>Create Account</h2>
+        <p>Join us for exclusive benefits</p>
+    </div>
+
+    <div class="signup-body">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if category == 'error' %}
+                        <div class="error-message" style="display: block;">
+                            {{ message }}
+                        </div>
+                    {% elif category == 'success' %}
+                        <div class="success-message" style="display: block;">
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form id="signup-form" method="POST" action="{{ url_for('signup') }}">
+            <!-- Name Field -->
+            <div class="form-group">
+                <label class="form-label" for="name">
+                    Full Name<span class="required">*</span>
+                </label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input 
+                        type="text" 
+                        id="name" 
+                        name="name" 
+                        class="form-input" 
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+                <div class="error-text" id="name-error">Please enter your full name</div>
+            </div>
+
+            <!-- Email Field -->
+            <div class="form-group">
+                <label class="form-label" for="email">
+                    Email Address<span class="required">*</span>
+                </label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon">📧</span>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-input" 
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+                <div class="error-text" id="email-error">Please enter a valid email address</div>
+            </div>
+
+            <!-- Username Field -->
+            <div class="form-group">
+                <label class="form-label" for="username">
+                    Username<span class="required">*</span>
+                </label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon">🔤</span>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="form-input" 
+                        placeholder="Choose a username"
+                        required
+                    >
+                </div>
+                <div class="error-text" id="username-error">Username must be at least 3 characters</div>
+            </div>
+
+            <!-- Password Field -->
+            <div class="form-group">
+                <label class="form-label" for="password">
+                    Password<span class="required">*</span>
+                </label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="form-input" 
+                        placeholder="Create a password"
+                        required
+                    >
+                </div>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="password-strength-bar"></div>
+                </div>
+                <div class="password-strength-text" id="password-strength-text"></div>
+                <div class="error-text" id="password-error">Password must be at least 8 characters</div>
+            </div>
+
+            <!-- Confirm Password Field -->
+            <div class="form-group">
+                <label class="form-label" for="confirm-password">
+                    Confirm Password<span class="required">*</span>
+                </label>
+                <div class="input-icon-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input 
+                        type="password" 
+                        id="confirm-password" 
+                        name="confirm-password" 
+                        class="form-input" 
+                        placeholder="Confirm your password"
+                        required
+                    >
+                </div>
+                <div class="error-text" id="confirm-password-error">Passwords do not match</div>
+            </div>
+
+            <!-- Privacy Policy Checkbox -->
+            <div class="checkbox-group">
+                <div class="checkbox-wrapper">
+                    <input 
+                        type="checkbox" 
+                        id="privacy-policy" 
+                        name="privacy-policy" 
+                        class="checkbox-input"
+                        required
+                    >
+                    <label for="privacy-policy" class="checkbox-label">
+                        I agree to the <a href="#terms" target="_blank">Terms of Service</a> and <a href="#privacy" target="_blank">Privacy Policy</a>
+                    </label>
+                </div>
+                <div class="checkbox-error" id="checkbox-error">You must agree to the terms and privacy policy</div>
+            </div>
+
+            <button type="submit" class="btn-submit">Create Account</button>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="{{ url_for('login') }}">Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Password strength checker (client-side only for UX)
+    const passwordInput = document.getElementById('password');
+    const strengthBar = document.getElementById('password-strength-bar');
+    const strengthText = document.getElementById('password-strength-text');
+
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+        strengthBar.className = 'password-strength-bar';
+        
+        if (password.length === 0) {
+            strengthText.textContent = '';
+        } else if (strength <= 1) {
+            strengthBar.classList.add('weak');
+            strengthText.textContent = 'Weak password';
+            strengthText.style.color = '#f5576c';
+        } else if (strength <= 2) {
+            strengthBar.classList.add('medium');
+            strengthText.textContent = 'Medium password';
+            strengthText.style.color = '#ffa726';
+        } else {
+            strengthBar.classList.add('strong');
+            strengthText.textContent = 'Strong password';
+            strengthText.style.color = '#66bb6a';
+        }
+    });
+</script>
+{% endblock %}

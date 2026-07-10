@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy | World Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .legal-hero {
+        background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+        padding: 5rem 2rem 4rem;
+        text-align: center;
+        color: #fff;
+    }
+
+    .legal-hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        color: #d4af37;
+        margin-bottom: 0.75rem;
+    }
+
+    .legal-hero p {
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 1.05rem;
+    }
+
+    .legal-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 4rem 2rem 5rem;
+        display: flex;
+        gap: 3rem;
+    }
+
+    .legal-toc {
+        flex: 0 0 240px;
+        position: sticky;
+        top: 100px;
+        align-self: flex-start;
+    }
+
+    .legal-toc h4 {
+        font-family: 'Playfair Display', serif;
+        color: #1a1a1a;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+
+    .legal-toc ul {
+        list-style: none;
+    }
+
+    .legal-toc ul li {
+        margin-bottom: 0.7rem;
+    }
+
+    .legal-toc ul li a {
+        color: #555;
+        text-decoration: none;
+        font-size: 0.92rem;
+        transition: all 0.25s ease;
+        border-left: 2px solid transparent;
+        padding-left: 0.75rem;
+        display: block;
+    }
+
+    .legal-toc ul li a:hover {
+        color: #d4af37;
+        border-left-color: #d4af37;
+    }
+
+    .legal-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .legal-content section {
+        margin-bottom: 2.75rem;
+        scroll-margin-top: 100px;
+    }
+
+    .legal-content h2 {
+        font-family: 'Playfair Display', serif;
+        color: #1a1a1a;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 2px solid #d4af37;
+        display: inline-block;
+    }
+
+    .legal-content h3 {
+        font-family: 'Lato', sans-serif;
+        color: #1a1a1a;
+        font-size: 1.1rem;
+        margin: 1.25rem 0 0.5rem;
+        font-weight: 700;
+    }
+
+    .legal-content p {
+        color: #444;
+        margin-bottom: 0.9rem;
+        line-height: 1.8;
+    }
+
+    .legal-content ul {
+        margin: 0.5rem 0 1rem 1.5rem;
+        color: #444;
+    }
+
+    .legal-content ul li {
+        margin-bottom: 0.5rem;
+        line-height: 1.7;
+    }
+
+    .legal-note {
+        background: #faf6ea;
+        border-left: 3px solid #d4af37;
+        padding: 1rem 1.25rem;
+        border-radius: 4px;
+        color: #555;
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .last-updated {
+        display: inline-block;
+        background: rgba(212, 175, 55, 0.15);
+        color: #a3821f;
+        padding: 0.35rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 1rem;
+    }
+
+    @media (max-width: 900px) {
+        .legal-wrapper {
+            flex-direction: column;
+            padding: 2.5rem 1.5rem 3rem;
+        }
+
+        .legal-toc {
+            position: static;
+            flex: none;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .legal-hero h1 {
+            font-size: 2.2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="legal-hero">
+    <h1><i class="fas fa-shield-alt"></i> Privacy Policy</h1>
+    <p>How World Hotel collects, uses, and protects your information</p>
+    <div class="last-updated">Last Updated: July 7, 2026</div>
+</div>
+
+<div class="legal-wrapper">
+    <aside class="legal-toc">
+        <h4>On This Page</h4>
+        <ul>
+            <li><a href="#introduction">Introduction</a></li>
+            <li><a href="#information-we-collect">Information We Collect</a></li>
+            <li><a href="#how-we-use">How We Use Your Information</a></li>
+            <li><a href="#sharing">Sharing Your Information</a></li>
+            <li><a href="#cookies">Cookies & Tracking</a></li>
+            <li><a href="#data-security">Data Security</a></li>
+            <li><a href="#your-rights">Your Rights & Choices</a></li>
+            <li><a href="#data-retention">Data Retention</a></li>
+            <li><a href="#children">Children's Privacy</a></li>
+            <li><a href="#changes">Changes to This Policy</a></li>
+            <li><a href="#contact-us">Contact Us</a></li>
+        </ul>
+    </aside>
+
+    <div class="legal-content">
+        <section id="introduction">
+            <h2>1. Introduction</h2>
+            <p>
+                Welcome to World Hotel. We are committed to protecting your personal information and your right
+                to privacy. This Privacy Policy explains what information we collect, how we use it, and what
+                rights you have in relation to it whenever you visit our website, book a reservation, or use
+                any of our services.
+            </p>
+            <p>
+                By using our website and services, you agree to the collection and use of information in
+                accordance with this policy. If you do not agree with the terms of this policy, please do not
+                access the site.
+            </p>
+        </section>
+
+        <section id="information-we-collect">
+            <h2>2. Information We Collect</h2>
+            <h3>Personal Information You Provide</h3>
+            <ul>
+                <li>Name, email address, phone number, and mailing address</li>
+                <li>Payment and billing information (processed securely through our payment provider)</li>
+                <li>Passport or government ID details required for check-in, where applicable</li>
+                <li>Booking preferences, room requests, and stay history</li>
+                <li>Account credentials, such as your username and password</li>
+                <li>Communications you send to our customer support team</li>
+            </ul>
+            <h3>Information Collected Automatically</h3>
+            <ul>
+                <li>IP address, browser type, and device information</li>
+                <li>Pages visited, time spent on the site, and referring URLs</li>
+                <li>Approximate location data based on IP address</li>
+                <li>Cookies and similar tracking technologies (see Section 5)</li>
+            </ul>
+        </section>
+
+        <section id="how-we-use">
+            <h2>3. How We Use Your Information</h2>
+            <p>We use the information we collect to:</p>
+            <ul>
+                <li>Process and manage your reservations and payments</li>
+                <li>Verify your identity and prevent fraudulent bookings</li>
+                <li>Send booking confirmations, receipts, and stay-related updates</li>
+                <li>Provide customer support and respond to inquiries</li>
+                <li>Personalize your experience and recommend relevant offers</li>
+                <li>Improve our website, services, and overall guest experience</li>
+                <li>Comply with legal obligations and enforce our Terms & Conditions</li>
+            </ul>
+        </section>
+
+        <section id="sharing">
+            <h2>4. Sharing Your Information</h2>
+            <p>
+                We do not sell your personal information. We may share information with trusted third parties
+                in the following circumstances:
+            </p>
+            <ul>
+                <li><strong>Service providers</strong> who help us operate our business, such as payment processors and IT support</li>
+                <li><strong>Hotel properties and partner locations</strong> to fulfill your specific booking</li>
+                <li><strong>Legal authorities</strong> when required by law, regulation, or legal process</li>
+                <li><strong>Business transfers</strong> in the event of a merger, acquisition, or sale of assets</li>
+            </ul>
+        </section>
+
+        <section id="cookies">
+            <h2>5. Cookies & Tracking Technologies</h2>
+            <p>
+                We use cookies and similar technologies to remember your preferences, keep you logged in, and
+                understand how visitors use our site. You can control or disable cookies through your browser
+                settings; however, some features of the site may not function properly if cookies are disabled.
+            </p>
+        </section>
+
+        <section id="data-security">
+            <h2>6. Data Security</h2>
+            <p>
+                We implement industry-standard technical and organizational measures to protect your personal
+                information from unauthorized access, alteration, disclosure, or destruction. However, no method
+                of transmission over the internet is completely secure, and we cannot guarantee absolute security.
+            </p>
+        </section>
+
+        <section id="your-rights">
+            <h2>7. Your Rights & Choices</h2>
+            <p>Depending on your location, you may have the right to:</p>
+            <ul>
+                <li>Access, correct, or update your personal information</li>
+                <li>Request deletion of your personal information</li>
+                <li>Object to or restrict certain processing of your data</li>
+                <li>Withdraw consent where processing is based on consent</li>
+                <li>Request a copy of your data in a portable format</li>
+            </ul>
+            <div class="legal-note">
+                To exercise any of these rights, please contact us using the details in Section 11. We may need
+                to verify your identity before fulfilling certain requests.
+            </div>
+        </section>
+
+        <section id="data-retention">
+            <h2>8. Data Retention</h2>
+            <p>
+                We retain your personal information only for as long as necessary to fulfill the purposes
+                described in this policy, comply with legal obligations, resolve disputes, and enforce our
+                agreements.
+            </p>
+        </section>
+
+        <section id="children">
+            <h2>9. Children's Privacy</h2>
+            <p>
+                Our services are not directed to individuals under the age of 18. We do not knowingly collect
+                personal information from children. If we become aware that we have inadvertently collected
+                such information, we will take steps to delete it promptly.
+            </p>
+        </section>
+
+        <section id="changes">
+            <h2>10. Changes to This Policy</h2>
+            <p>
+                We may update this Privacy Policy from time to time to reflect changes in our practices or for
+                legal reasons. We will notify you of any material changes by posting the updated policy on this
+                page with a revised "Last Updated" date.
+            </p>
+        </section>
+
+        <section id="contact-us">
+            <h2>11. Contact Us</h2>
+            <p>If you have questions or concerns about this Privacy Policy or our data practices, please contact us:</p>
+            <ul>
+                <li><i class="fas fa-envelope"></i> info@worldhotel.com</li>
+                <li><i class="fas fa-phone"></i> +44 20 7946 0958</li>
+                <li><i class="fas fa-map-marker-alt"></i> 123 Luxury Avenue, London, United Kingdom</li>
+            </ul>
+        </section>
+    </div>
+</div>
+{% endblock %}

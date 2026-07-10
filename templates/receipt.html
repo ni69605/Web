@@ -1,0 +1,618 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmation - World Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+
+    body {
+        font-family: 'Lato', sans-serif;
+        background: #f5f5f5;
+    }
+
+    .receipt-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 2rem;
+    }
+
+    /* Success Header */
+    .success-header {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: #fff;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        background: #2c9f45;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        animation: scaleIn 0.5s ease-out;
+    }
+
+    .success-icon i {
+        font-size: 2.5rem;
+        color: #fff;
+    }
+
+    @keyframes scaleIn {
+        0% {
+            transform: scale(0);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .success-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        color: #2c2e2f;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+
+    .success-message {
+        font-size: 1.1rem;
+        color: #6c7378;
+        margin-bottom: 1.5rem;
+    }
+
+    .booking-reference {
+        display: inline-block;
+        background: #f7f9fa;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        font-family: monospace;
+        font-size: 1.3rem;
+        color: #2c2e2f;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    /* Receipt Card */
+    .receipt-card {
+        background: #fff;
+        border-radius: 0 0 16px 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    /* Receipt Header */
+    .receipt-header {
+        padding: 2rem;
+        border-bottom: 3px solid #d4af37;
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+    }
+
+    .hotel-info h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        color: #2c2e2f;
+        margin-bottom: 0.5rem;
+    }
+
+    .hotel-info p {
+        color: #6c7378;
+        font-size: 0.9rem;
+        margin: 0.2rem 0;
+    }
+
+    .receipt-date {
+        text-align: right;
+        color: #6c7378;
+        font-size: 0.9rem;
+    }
+
+    .receipt-date .label {
+        font-weight: 600;
+        color: #2c2e2f;
+        display: block;
+        margin-bottom: 0.3rem;
+    }
+
+    /* Guest & Booking Details */
+    .details-section {
+        padding: 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .detail-group h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #2c2e2f;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.6rem 0;
+        color: #6c7378;
+        font-size: 0.95rem;
+    }
+
+    .detail-row .label {
+        font-weight: 600;
+        color: #2c2e2f;
+    }
+
+    /* Room Details */
+    .room-details {
+        padding: 2rem;
+        background: #f7f9fa;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .room-details h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #2c2e2f;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .room-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .room-info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .room-info-icon {
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #d4af37;
+        font-size: 1.2rem;
+    }
+
+    .room-info-text .label {
+        font-size: 0.8rem;
+        color: #6c7378;
+        display: block;
+    }
+
+    .room-info-text .value {
+        font-weight: 600;
+        color: #2c2e2f;
+        font-size: 1rem;
+    }
+
+    /* Price Breakdown */
+    .price-breakdown {
+        padding: 2rem;
+    }
+
+    .price-breakdown h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #2c2e2f;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+        color: #6c7378;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .price-row:last-child {
+        border-bottom: none;
+    }
+
+    .price-row.total {
+        font-weight: 700;
+        color: #2c2e2f;
+        font-size: 1.3rem;
+        padding-top: 1.5rem;
+        margin-top: 1rem;
+        border-top: 2px solid #e5e5e5;
+    }
+
+    .price-row.paid {
+        background: #e8f5e9;
+        padding: 1rem;
+        margin-top: 1rem;
+        border-radius: 8px;
+        color: #2c9f45;
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+
+    .price-row.paid i {
+        margin-right: 0.5rem;
+    }
+
+    /* Action Buttons */
+    .receipt-actions {
+        padding: 2rem;
+        background: #f7f9fa;
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        flex: 1;
+        min-width: 200px;
+        padding: 1rem 2rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+
+    .action-btn.primary {
+        background: #d4af37;
+        color: #fff;
+    }
+
+    .action-btn.primary:hover {
+        background: #c19b2e;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+    }
+
+    .action-btn.secondary {
+        background: #fff;
+        color: #2c2e2f;
+        border: 2px solid #e5e5e5;
+    }
+
+    .action-btn.secondary:hover {
+        border-color: #d4af37;
+        color: #d4af37;
+    }
+
+    /* Footer Info */
+    .receipt-footer {
+        padding: 2rem;
+        text-align: center;
+        background: #fff;
+        border-top: 1px solid #e5e5e5;
+    }
+
+    .footer-info {
+        color: #6c7378;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .footer-info strong {
+        color: #2c2e2f;
+    }
+
+    @media print {
+        body {
+            background: #fff;
+        }
+        
+        .receipt-container {
+            margin: 0;
+            padding: 0;
+        }
+        
+        .receipt-actions,
+        .action-btn {
+            display: none !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .details-section {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .receipt-header {
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .receipt-date {
+            text-align: left;
+        }
+
+        .success-title {
+            font-size: 2rem;
+        }
+
+        .receipt-actions {
+            flex-direction: column;
+        }
+
+        .action-btn {
+            min-width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="receipt-container">
+    <!-- Success Header -->
+    <div class="success-header">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h1 class="success-title">Booking Confirmed!</h1>
+        <p class="success-message">Your payment has been processed successfully</p>
+        <div class="booking-reference">
+            <span id="bookingReference">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Receipt Card -->
+    <div class="receipt-card">
+        <!-- Receipt Header -->
+        <div class="receipt-header">
+            <div class="hotel-info">
+                <h2>World Hotel</h2>
+                <p>Premium Hospitality Services</p>
+                <p>Email: info@worldhotel.com</p>
+                <p>Phone: +44 20 7946 0958</p>
+            </div>
+            <div class="receipt-date">
+                <span class="label">Booking Date</span>
+                <span id="bookingDate">-</span>
+            </div>
+        </div>
+
+        <!-- Guest & Booking Details -->
+        <div class="details-section">
+            <div class="detail-group">
+                <h3>Guest Information</h3>
+                <div class="detail-row">
+                    <span class="label">Name:</span>
+                    <span id="guestName">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Email:</span>
+                    <span id="guestEmail">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Booking ID:</span>
+                    <span id="bookingId">-</span>
+                </div>
+            </div>
+
+            <div class="detail-group">
+                <h3>Booking Details</h3>
+                <div class="detail-row">
+                    <span class="label">Check-in:</span>
+                    <span id="checkinDate">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Check-out:</span>
+                    <span id="checkoutDate">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Nights:</span>
+                    <span id="totalNights">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Details -->
+        <div class="room-details">
+            <h3>Room Details</h3>
+            <div class="room-info">
+                <div class="room-info-item">
+                    <div class="room-info-icon">
+                        <i class="fas fa-bed"></i>
+                    </div>
+                    <div class="room-info-text">
+                        <span class="label">Room Type</span>
+                        <span class="value" id="roomType">-</span>
+                    </div>
+                </div>
+                <div class="room-info-item">
+                    <div class="room-info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="room-info-text">
+                        <span class="label">Location</span>
+                        <span class="value" id="roomLocation">-</span>
+                    </div>
+                </div>
+                <div class="room-info-item">
+                    <div class="room-info-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="room-info-text">
+                        <span class="label">Guests</span>
+                        <span class="value" id="guestCount">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Price Breakdown -->
+        <div class="price-breakdown">
+            <h3>Payment Summary</h3>
+            <div class="price-row">
+                <span>Room Rate (<span id="priceNights">0</span> nights)</span>
+                <span id="basePrice">£0.00</span>
+            </div>
+            <div class="price-row" id="extraFeeRow" style="display: none;">
+                <span>Extra Guest Fee</span>
+                <span id="extraFee">£0.00</span>
+            </div>
+            <div class="price-row">
+                <span>Service Charge (5%)</span>
+                <span id="serviceFee">£0.00</span>
+            </div>
+            <div class="price-row">
+                <span>VAT (20%)</span>
+                <span id="vatAmount">£0.00</span>
+            </div>
+            <div class="price-row total">
+                <span>Total Amount</span>
+                <span id="totalAmount">£0.00</span>
+            </div>
+            <div class="price-row paid">
+                <span><i class="fas fa-check-circle"></i> Paid via PayPal</span>
+                <span id="paidAmount">£0.00</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="receipt-actions">
+            <button class="action-btn primary" onclick="window.print()">
+                <i class="fas fa-print"></i>
+                Print Receipt
+            </button>
+            <button class="action-btn secondary" onclick="downloadPDF()">
+                <i class="fas fa-download"></i>
+                Download PDF
+            </button>
+            <a href="/user/dashboard" class="action-btn secondary">
+                <i class="fas fa-tachometer-alt"></i>
+                Go to Dashboard
+            </a>
+        </div>
+
+        <!-- Footer -->
+        <div class="receipt-footer">
+            <div class="footer-info">
+                <p><strong>Important Information:</strong></p>
+                <p>Please present this confirmation at check-in. Free cancellation up to 24 hours before check-in.</p>
+                <p>For any questions, contact us at info@worldhotel.com or call +44 20 7946 0958</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Get booking ID from URL
+    const bookingId = window.location.pathname.split('/').pop();
+    
+    // Load booking details
+    async function loadBookingDetails() {
+        try {
+            const response = await fetch('/api/booking/' + bookingId);
+            const data = await response.json();
+            
+            if (data.error) {
+                alert('Booking not found');
+                window.location.href = '/user/dashboard';
+                return;
+            }
+            
+            displayBookingDetails(data);
+            
+        } catch (error) {
+            console.error('Error loading booking:', error);
+            alert('Error loading booking details');
+        }
+    }
+    
+    function displayBookingDetails(booking) {
+        // Booking Reference
+        document.getElementById('bookingReference').textContent = 'BK-' + String(booking.booking_id).padStart(6, '0');
+        
+        // Dates
+        document.getElementById('bookingDate').textContent = formatDateTime(booking.created_at);
+        document.getElementById('checkinDate').textContent = formatDate(booking.checkin_date);
+        document.getElementById('checkoutDate').textContent = formatDate(booking.checkout_date);
+        document.getElementById('totalNights').textContent = booking.nights + ' night' + (booking.nights > 1 ? 's' : '');
+        document.getElementById('priceNights').textContent = booking.nights;
+        
+        // Guest Info
+        document.getElementById('guestName').textContent = booking.guest_name;
+        document.getElementById('guestEmail').textContent = booking.guest_email;
+        document.getElementById('bookingId').textContent = booking.booking_id;
+        
+        // Room Details
+        document.getElementById('roomType').textContent = booking.room_type + ' Room';
+        document.getElementById('roomLocation').textContent = booking.location;
+        document.getElementById('guestCount').textContent = booking.adults + ' Adult' + (booking.adults > 1 ? 's' : '');
+        
+        // Prices
+        const basePrice = parseFloat(booking.base_price) * booking.nights;
+        document.getElementById('basePrice').textContent = '£' + basePrice.toFixed(2);
+        
+        if (booking.extra_guest_fee > 0) {
+            document.getElementById('extraFeeRow').style.display = 'flex';
+            document.getElementById('extraFee').textContent = '£' + parseFloat(booking.extra_guest_fee).toFixed(2);
+        }
+        
+        document.getElementById('serviceFee').textContent = '£' + parseFloat(booking.service_fee).toFixed(2);
+        document.getElementById('vatAmount').textContent = '£' + parseFloat(booking.vat).toFixed(2);
+        document.getElementById('totalAmount').textContent = '£' + parseFloat(booking.total_price).toFixed(2);
+        document.getElementById('paidAmount').textContent = '£' + parseFloat(booking.total_price).toFixed(2);
+    }
+    
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-GB', { 
+            day: 'numeric', 
+            month: 'long', 
+            year: 'numeric' 
+        });
+    }
+    
+    function formatDateTime(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-GB', { 
+            day: 'numeric', 
+            month: 'long', 
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+    
+    function downloadPDF() {
+        alert('PDF download functionality would be implemented here');
+        // In production, you would call a backend endpoint to generate PDF
+    }
+    
+    // Initialize
+    window.addEventListener('DOMContentLoaded', function() {
+        loadBookingDetails();
+    });
+</script>
+{% endblock %}

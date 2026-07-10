@@ -1,0 +1,1917 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - World Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    main {
+        background: #f5f5f5;
+        min-height: calc(100vh - 200px);
+        padding: 3rem 2rem;
+    }
+
+    .dashboard-container {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        padding: 3rem 2rem;
+        border-radius: 15px;
+        color: #fff;
+        margin-bottom: 3rem;
+        box-shadow: 0 10px 30px rgba(220, 53, 69, 0.3);
+    }
+
+    .dashboard-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .dashboard-header p {
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+
+    .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: #fff;
+        padding: 2rem;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card .icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-card .number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card .label {
+        color: #666;
+        font-size: 1rem;
+    }
+
+    .admin-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid #e0e0e0;
+        padding-bottom: 1rem;
+    }
+
+    .tab-btn {
+        padding: 1rem 2rem;
+        background: #f5f5f5;
+        border: none;
+        border-radius: 8px 8px 0 0;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: #666;
+    }
+
+    .tab-btn:hover {
+        background: #e9ecef;
+        color: #333;
+    }
+
+    .tab-btn.active {
+        background: #dc3545;
+        color: #fff;
+    }
+
+    .tab-content {
+        display: none;
+        background: #fff;
+        padding: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-content.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        color: #333;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #dc3545;
+    }
+
+    /* Users Table */
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+
+    .users-table th {
+        background: #f8f9fa;
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .users-table td {
+        padding: 1rem;
+        border-bottom: 1px solid #e0e0e0;
+        vertical-align: middle;
+    }
+
+    .users-table tr:hover {
+        background: #f8f9fa;
+    }
+
+    .admin-user-row {
+        background: linear-gradient(90deg, #fff8e1 0%, #fff3cd 100%);
+        border-left: 4px solid #dc3545;
+    }
+
+    .admin-user-row:hover {
+        background: linear-gradient(90deg, #fff3cd 0%, #ffeaa7 100%);
+    }
+
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-inactive {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .role-badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .role-admin {
+        background: #dc3545;
+        color: white;
+    }
+
+    .role-user {
+        background: #6c757d;
+        color: white;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+    }
+
+    .btn-edit {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #0056b3;
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #c82333;
+    }
+
+    .btn-activate {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-activate:hover {
+        background: #218838;
+    }
+
+    /* Bookings Table */
+    .booking-status {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .status-confirmed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    /* Forms */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        font-family: 'Lato', sans-serif;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+    }
+
+    .form-select {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        background: white;
+        cursor: pointer;
+    }
+
+    .form-select:focus {
+        outline: none;
+        border-color: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn {
+        padding: 1rem 2.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.6);
+    }
+
+    .btn-secondary {
+        background: #e0e0e0;
+        color: #333;
+    }
+
+    .btn-secondary:hover {
+        background: #d0d0d0;
+    }
+
+    /* Modal Styles - UPDATED FOR PROPER STACKING */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+        animation: fadeInModal 0.3s ease;
+    }
+
+    @keyframes fadeInModal {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .modal-content {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        position: relative;
+        z-index: 10001;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.8rem;
+        cursor: pointer;
+        color: #999;
+        padding: 0.3rem 0.8rem;
+        line-height: 1;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+
+    .close-modal:hover {
+        color: #dc3545;
+        background: #f8f9fa;
+    }
+
+    /* Higher z-index for room modal */
+    #roomModal {
+        z-index: 11000 !important;
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    #roomModal .modal-content {
+        z-index: 11001 !important;
+    }
+
+    /* Search Box */
+    .search-box {
+        margin-bottom: 2rem;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .search-input {
+        flex: 1;
+        padding: 0.9rem 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .search-btn {
+        padding: 0.9rem 2rem;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border-left: 4px solid #28a745;
+    }
+
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+    }
+
+    /* Hotel Cards */
+    .hotels-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .hotel-card {
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0;
+    }
+
+    .hotel-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .hotel-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        position: relative;
+    }
+
+    .hotel-name {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .hotel-location {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        opacity: 0.9;
+        font-size: 0.9rem;
+    }
+
+    .hotel-content {
+        padding: 1.5rem;
+    }
+
+    .hotel-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .stat-item {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 0.3rem;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.85rem;
+    }
+
+    .rooms-list {
+        margin-top: 1.5rem;
+    }
+
+    .room-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 0.8rem;
+        border-left: 4px solid #007bff;
+        position: relative;
+    }
+
+    .room-info h4 {
+        margin: 0 0 0.3rem 0;
+        color: #333;
+    }
+
+    .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .room-price {
+        color: #dc3545;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .room-inventory {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .hotel-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .room-status {
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-available {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-unavailable {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .room-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .room-edit-btn {
+        padding: 0.4rem 0.8rem;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        transition: background 0.3s;
+    }
+
+    .room-edit-btn:hover {
+        background: #0056b3;
+    }
+
+    .room-delete-btn {
+        padding: 0.4rem 0.8rem;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        transition: background 0.3s;
+    }
+
+    .room-delete-btn:hover {
+        background: #c82333;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .dashboard-header h1 {
+            font-size: 2rem;
+        }
+
+        .admin-tabs {
+            flex-direction: column;
+        }
+
+        .tab-btn {
+            width: 100%;
+            text-align: left;
+        }
+
+        .users-table {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+        .modal-content {
+            width: 95%;
+            padding: 1rem;
+        }
+
+        .hotels-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1>Admin Dashboard 👑</h1>
+        <p>Welcome back, {{ session.username }}! Manage users, bookings, and hotel operations</p>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                {% if category == 'success' %}
+                    <div class="alert alert-success">
+                        <span style="font-size: 1.5rem;">✅</span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% elif category == 'error' %}
+                    <div class="alert alert-error">
+                        <span style="font-size: 1.5rem;">❌</span>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Admin Stats -->
+    <div class="admin-stats">
+        <div class="stat-card">
+            <div class="icon">👥</div>
+            <div class="number">{{ total_users }}</div>
+            <div class="label">Total Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">📅</div>
+            <div class="number">{{ total_bookings }}</div>
+            <div class="label">Active Bookings</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">💰</div>
+            <div class="number">£{{ total_revenue|round(2) }}</div>
+            <div class="label">Total Revenue</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon">🏨</div>
+            <div class="number">{{ active_rooms }}</div>
+            <div class="label">Available Rooms</div>
+        </div>
+    </div>
+
+
+    <!-- FIND THIS SECTION IN YOUR admin_dashboard.html (around line 660) -->
+
+    <!-- Admin Tabs -->
+    <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="users">👥 Users Management</button>
+        <button class="tab-btn" data-tab="bookings">📅 All Bookings</button>
+        <button class="tab-btn" data-tab="hotels">🏨 Hotel Management</button>
+        <button class="tab-btn" data-tab="profile">👤 Admin Profile</button>
+        <a href="{{ url_for('profit_reports') }}" class="tab-btn" style="text-decoration: none; display: flex; align-items: center;">
+            📊 Reports & Analytics
+        </a>
+        <a href="{{ url_for('currency_management') }}" class="tab-btn" style="text-decoration: none; display: flex; align-items: center;">
+            💱 Currency Management
+        </a>
+        <!-- In your admin-tabs section, add this button: -->
+        <a href="{{ url_for('constraint_management') }}" class="tab-btn" style="text-decoration: none; display: flex; align-items: center;">
+            ⚙️ Constraint Management
+        </a>
+    </div>
+
+    <!-- ALTERNATIVE: If you want it as a stat card instead, add this after the admin-stats section (around line 650) -->
+    <div style="margin-bottom: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+        <a href="{{ url_for('profit_reports') }}" style="text-decoration: none;">
+            <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; cursor: pointer; transition: transform 0.3s;">
+                <div class="icon">📊</div>
+                <div class="number" style="color: white;">Reports</div>
+                <div class="label" style="color: rgba(255,255,255,0.9);">View Analytics & Reports</div>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('currency_management') }}" style="text-decoration: none;">
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; cursor: pointer; transition: transform 0.3s;">
+                <div class="icon">💱</div>
+                <div class="number" style="color: white;">Currency</div>
+                <div class="label" style="color: rgba(255,255,255,0.9);">Manage Exchange Rates</div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Users Management Tab -->
+    <div class="tab-content active" id="users">
+        <h2 class="section-title">Users Management</h2>
+        
+        <!-- Search and Add User -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div class="search-box" style="margin: 0; flex: 1;">
+                <input type="text" class="search-input" id="userSearch" placeholder="Search users by name, email, or username...">
+                <button class="search-btn" onclick="searchUsers()">🔍 Search</button>
+            </div>
+            <button class="btn btn-primary" onclick="openAddUserModal()" style="margin-left: 1rem;">👤 Add New User</button>
+        </div>
+
+        <table class="users-table" id="usersTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr data-user-id="{{ user.id }}" {% if user.role == 'admin' %}class="admin-user-row"{% endif %}>
+                    <td>#{{ user.id }}</td>
+                    <td>
+                        {{ user.fullname }}
+                        {% if user.role == 'admin' and user.id == session.id %}
+                            <span style="margin-left: 5px; color: #dc3545; font-weight: bold;">(You)</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <span class="role-badge role-{{ user.role }}">
+                            {{ user.role|capitalize }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if user.status == 1 %}
+                            <span class="status-badge status-active">✅ Active</span>
+                        {% else %}
+                            <span class="status-badge status-inactive">❌ Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn btn-edit" onclick="openEditUserModal({{ user.id }}, '{{ user.fullname }}', '{{ user.username }}', '{{ user.email }}', '{{ user.role }}', {{ user.status }})">
+                                ✏️ Edit
+                            </button>
+                            {% if user.status == 0 %}
+                                <button class="action-btn btn-activate" onclick="activateUser({{ user.id }})">
+                                    ✅ Activate
+                                </button>
+                            {% endif %}
+                            {% if user.id != session.id %}
+                                <button class="action-btn btn-delete" onclick="deleteUser({{ user.id }}, '{{ user.role }}', '{{ user.fullname }}')">
+                                    🗑️ Delete
+                                </button>
+                            {% else %}
+                                <span style="color: #999; font-size: 0.85rem;">Current User</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <!-- All Bookings Tab -->
+    <div class="tab-content" id="bookings">
+        <h2 class="section-title">All Bookings</h2>
+        
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Guest Name</th>
+                    <th>Room Type</th>
+                    <th>Location</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in all_bookings %}
+                <tr>
+                    <td>#{{ '%06d'|format(booking.booking_id) }}</td>
+                    <td>{{ booking.guest_name }}</td>
+                    <td>{{ booking.room_type }}</td>
+                    <td>{{ booking.location }}</td>
+                    <td>{{ booking.checkin_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ booking.checkout_date.strftime('%Y-%m-%d') }}</td>
+                    <td>£{{ "%.2f"|format(booking.total_price) }}</td>
+                    <td>
+                        <span class="booking-status status-{{ booking.booking_status|lower }}">
+                            {{ booking.booking_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            {% if booking.booking_status in ['Confirmed', 'Pending'] %}
+                                <button class="action-btn btn-delete" onclick="adminCancelBooking({{ booking.booking_id }})">
+                                    ❌ Cancel
+                                </button>
+                            {% endif %}
+                            <button class="action-btn btn-edit" onclick="viewBookingDetails({{ booking.booking_id }})">
+                                👁️ View
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Hotel Management Tab -->
+    <div class="tab-content" id="hotels">
+        <h2 class="section-title">🏨 Hotel Management</h2>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div style="flex: 1;">
+                <p style="color: #666; margin: 0;">Manage all hotels and their room inventory</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddHotelModal()">
+                🏨 Add New Hotel
+            </button>
+        </div>
+        
+        <!-- Hotels List -->
+        <div id="hotelsContainer">
+            <div style="text-align: center; padding: 2rem; color: #666;">
+                Loading hotels...
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Profile Tab -->
+    <div class="tab-content" id="profile">
+        <h2 class="section-title">Admin Profile</h2>
+        
+        <div class="profile-card" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); padding: 2rem; border-radius: 15px; color: #fff; margin-bottom: 2rem; text-align: center;">
+            <div class="profile-avatar" style="width: 120px; height: 120px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 4rem; margin: 0 auto 1rem; border: 5px solid rgba(255, 255, 255, 0.3);">
+                👑
+            </div>
+            <div class="profile-name" style="font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem;">
+                {{ admin_data.fullname if admin_data else session.username }}
+            </div>
+            <div class="profile-email" style="opacity: 0.9; font-size: 1rem;">
+                {{ admin_data.email if admin_data else 'admin@hotel.com' }}
+            </div>
+            <div class="profile-role" style="margin-top: 0.5rem; font-size: 0.9rem; opacity: 0.8;">
+                🏨 Administrator
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('update_admin_profile') }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="fullname">Full Name</label>
+                    <input 
+                        type="text" 
+                        id="fullname" 
+                        name="fullname" 
+                        class="form-input" 
+                        value="{{ admin_data.fullname if admin_data else '' }}"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-input" 
+                        value="{{ admin_data.email if admin_data else '' }}"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="username">Username</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    class="form-input" 
+                    value="{{ admin_data.username if admin_data else session.username }}"
+                    disabled
+                >
+                <small style="color: #999;">Username cannot be changed</small>
+            </div>
+
+            <hr style="margin: 2rem 0; border: none; border-top: 1px solid #e0e0e0;">
+
+            <h3 style="font-size: 1.3rem; margin-bottom: 1rem; color: #333;">Change Password</h3>
+            
+            <div class="form-group">
+                <label class="form-label" for="current_password">Current Password</label>
+                <input 
+                    type="password" 
+                    id="current_password" 
+                    name="current_password" 
+                    class="form-input" 
+                    placeholder="Enter current password"
+                >
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="new_password">New Password</label>
+                    <input 
+                        type="password" 
+                        id="new_password" 
+                        name="new_password" 
+                        class="form-input" 
+                        placeholder="Enter new password"
+                    >
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm New Password</label>
+                    <input 
+                        type="password" 
+                        id="confirm_password" 
+                        name="confirm_password" 
+                        class="form-input" 
+                        placeholder="Confirm new password"
+                    >
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                <button type="button" class="btn btn-secondary" onclick="location.reload()">🔄 Reset</button>
+                <a href="{{ url_for('logout') }}" class="btn" style="background: #6c757d; color: white;">🚪 Logout</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Add New User</h3>
+            <button class="close-modal" onclick="closeUserModal()">&times;</button>
+        </div>
+        <form id="userForm" onsubmit="saveUser(event)">
+            <input type="hidden" id="userId" name="userId" value="">
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="modalFullname">Full Name *</label>
+                    <input type="text" id="modalFullname" name="fullname" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="modalEmail">Email Address *</label>
+                    <input type="email" id="modalEmail" name="email" class="form-input" required>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="modalUsername">Username *</label>
+                    <input type="text" id="modalUsername" name="username" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="modalRole">Role *</label>
+                    <select id="modalRole" name="role" class="form-select" required>
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="modalPassword">Password *</label>
+                    <input type="password" id="modalPassword" name="password" class="form-input" required>
+                    <small style="color: #999;">Min. 8 characters</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="modalConfirmPassword">Confirm Password *</label>
+                    <input type="password" id="modalConfirmPassword" name="confirm_password" class="form-input" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="modalStatus" name="status" class="form-checkbox" value="1" checked>
+                    <span style="margin-left: 0.5rem;">Active Account</span>
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="checkbox" id="sendWelcomeEmail" name="send_welcome_email" class="form-checkbox" value="1" checked>
+                    <span style="margin-left: 0.5rem;">Send welcome email</span>
+                </label>
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary" id="modalSubmitBtn">💾 Save User</button>
+                <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add/Edit Hotel Modal -->
+<div id="hotelModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="hotelModalTitle">Add New Hotel</h3>
+            <button class="close-modal" onclick="closeHotelModal()">&times;</button>
+        </div>
+        <form id="hotelForm" onsubmit="saveHotel(event)">
+            <input type="hidden" id="hotelId" name="hotelId" value="">
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="modalHotelName">Hotel Name *</label>
+                    <input type="text" id="modalHotelName" name="hotel_name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="modalLocation">Location *</label>
+                    <input type="text" id="modalLocation" name="location" class="form-input" required>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary" id="hotelSubmitBtn">💾 Save Hotel</button>
+                <button type="button" class="btn btn-secondary" onclick="closeHotelModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add/Edit Room Modal -->
+<div id="roomModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="roomModalTitle">Add New Room</h3>
+            <button class="close-modal" onclick="closeRoomModal()">&times;</button>
+        </div>
+        <form id="roomForm" onsubmit="saveRoom(event)">
+            <input type="hidden" id="roomHotelLocation" name="location" value="">
+            <input type="hidden" id="roomId" name="room_id" value="">
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="modalRoomType">Room Type *</label>
+                    <select id="modalRoomType" name="room_type" class="form-select" required>
+                        <option value="">Select Type</option>
+                        <option value="Standard">Standard</option>
+                        <option value="Double">Double</option>
+                        <option value="Family">Family</option>
+                        <option value="Suite">Suite</option>
+                        <option value="Deluxe">Deluxe</option>
+                        <option value="Executive">Executive</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="modalOccupancy">Occupancy</label>
+                    <select id="modalOccupancy" name="occupancy" class="form-select">
+                        <option value="1 Guest">1 Guest</option>
+                        <option value="2 Guests" selected>2 Guests</option>
+                        <option value="3 Guests">3 Guests</option>
+                        <option value="4 Guests">4 Guests</option>
+                        <option value="5+ Guests">5+ Guests</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="modalNormalPrice">Normal Price (£) *</label>
+                    <input type="number" id="modalNormalPrice" name="normal_price" class="form-input" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="modalPeakPrice">Peak Price (£) *</label>
+                    <input type="number" id="modalPeakPrice" name="peak_price" class="form-input" step="0.01" min="0" required>
+                </div>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="modalNoOfRooms">Number of Rooms</label>
+                    <input type="number" id="modalNoOfRooms" name="no_of_rooms" class="form-input" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="modalRoomStatus">Status</label>
+                    <select id="modalRoomStatus" name="status" class="form-select">
+                        <option value="Available">Available</option>
+                        <option value="Unavailable">Unavailable</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="modalRoomDescription">Description</label>
+                <textarea id="modalRoomDescription" name="description" class="form-input" rows="3"></textarea>
+            </div>
+            
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary" id="roomSubmitBtn">💾 Save Room</button>
+                <button type="button" class="btn btn-secondary" onclick="closeRoomModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+    // Tab Navigation
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tab = this.getAttribute('data-tab');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            
+            if (tab === 'hotels') {
+                loadHotels();
+            }
+        });
+    });
+    
+
+    // Search Users
+    function searchUsers() {
+        const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    // User Management Functions
+    function openAddUserModal() {
+        document.getElementById('modalTitle').textContent = 'Add New User';
+        document.getElementById('userId').value = '';
+        document.getElementById('modalFullname').value = '';
+        document.getElementById('modalEmail').value = '';
+        document.getElementById('modalUsername').value = '';
+        document.getElementById('modalPassword').value = '';
+        document.getElementById('modalConfirmPassword').value = '';
+        document.getElementById('modalRole').value = 'user';
+        document.getElementById('modalStatus').checked = true;
+        document.getElementById('modalSubmitBtn').textContent = '💾 Save User';
+        
+        document.getElementById('userModal').style.display = 'flex';
+    }
+
+    function openEditUserModal(userId, fullname, username, email, role, status) {
+        document.getElementById('modalTitle').textContent = 'Edit User';
+        document.getElementById('userId').value = userId;
+        document.getElementById('modalFullname').value = fullname;
+        document.getElementById('modalEmail').value = email;
+        document.getElementById('modalUsername').value = username;
+        document.getElementById('modalRole').value = role;
+        document.getElementById('modalStatus').checked = status == 1;
+        document.getElementById('modalSubmitBtn').textContent = '💾 Update User';
+        
+        if (role === 'admin' && userId != {{ session.id|tojson }}) {
+            document.getElementById('modalTitle').innerHTML = 'Edit User <span style="color: #dc3545; font-size: 0.8rem;">(Admin User)</span>';
+        }
+        
+        document.getElementById('modalPassword').required = false;
+        document.getElementById('modalConfirmPassword').required = false;
+        document.getElementById('modalPassword').parentElement.style.display = 'none';
+        document.getElementById('modalConfirmPassword').parentElement.style.display = 'none';
+        
+        document.getElementById('userModal').style.display = 'flex';
+    }
+
+    function closeUserModal() {
+        document.getElementById('userModal').style.display = 'none';
+        document.getElementById('userForm').reset();
+    }
+
+    function saveUser(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(event.target);
+        const userId = formData.get('userId');
+        const isEdit = userId !== '';
+        
+        if (!isEdit) {
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirm_password');
+            
+            if (password.length < 8) {
+                alert('Password must be at least 8 characters long');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+        }
+        
+        const url = isEdit ? '/admin/update_user' : '/admin/add_user';
+        
+        fetch(url, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                closeUserModal();
+                location.reload();
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred');
+        });
+    }
+
+    function activateUser(userId) {
+        if (!confirm('Are you sure you want to activate this user?')) return;
+        
+        fetch(`/admin/activate_user/${userId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                location.reload();
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred');
+        });
+    }
+
+    function deleteUser(userId, userRole, userName) {
+        let message;
+        
+        if (userRole === 'admin') {
+            message = `⚠️⚠️⚠️ CRITICAL WARNING ⚠️⚠️⚠️\n\nAre you ABSOLUTELY sure you want to delete ADMIN user:\n"${userName}"?\n\nThis is a highly sensitive operation that cannot be undone!\n\nType "DELETE ADMIN" to confirm:`;
+            
+            const userInput = prompt(message);
+            if (userInput !== "DELETE ADMIN") {
+                alert('Operation cancelled. Admin user not deleted.');
+                return;
+            }
+        } else {
+            message = `Are you sure you want to delete user "${userName}"?\nThis action cannot be undone.`;
+            if (!confirm(message)) return;
+        }
+        
+        fetch(`/admin/delete_user/${userId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                location.reload();
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred');
+        });
+    }
+
+    // Hotel Management Functions
+    function loadHotels() {
+        console.log("Loading hotels...");
+        fetch('/api/hotels')
+            .then(response => {
+                console.log("Response status:", response.status);
+                return response.json();
+            })
+            .then(hotels => {
+                console.log("Hotels received:", hotels);
+                const container = document.getElementById('hotelsContainer');
+                
+                if (!hotels || hotels.length === 0) {
+                    container.innerHTML = `
+                        <div style="text-align: center; padding: 3rem; color: #666;">
+                            <div style="font-size: 4rem; margin-bottom: 1rem;">🏨</div>
+                            <h3 style="color: #333; margin-bottom: 1rem;">No Hotels Found</h3>
+                            <p style="margin-bottom: 2rem;">Add your first hotel to get started!</p>
+                            <button class="btn btn-primary" onclick="openAddHotelModal()">
+                                🏨 Add First Hotel
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '<div class="hotels-grid">';
+                
+                hotels.forEach(hotel => {
+                    // Calculate stats
+                    const totalRooms = hotel.total_rooms || 0;
+                    const availableRooms = hotel.available_rooms || 0;
+                    const startingPrice = hotel.starting_price ? parseFloat(hotel.starting_price).toFixed(2) : '0.00';
+                    
+                    html += `
+                        <div class="hotel-card" data-hotel-id="${hotel.hotelid}">
+                            <div class="hotel-header">
+                                <div class="hotel-name">${hotel.hotelname}</div>
+                                <div class="hotel-location">
+                                    📍 ${hotel.location}
+                                </div>
+                            </div>
+                            
+                            <div class="hotel-content">
+                                <div class="hotel-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-number">${hotel.room_types || 0}</div>
+                                        <div class="stat-label">Room Types</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-number">${availableRooms}</div>
+                                        <div class="stat-label">Available Rooms</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="text-align: center; margin-bottom: 1.5rem;">
+                                    <span style="color: #666; font-size: 0.9rem;">Starting from</span>
+                                    <div style="color: #dc3545; font-size: 1.5rem; font-weight: 700;">
+                                        £${startingPrice}
+                                    </div>
+                                </div>
+                                
+                                <div class="hotel-actions">
+                                    <button class="action-btn btn-edit" onclick="openAddRoomModal('${hotel.location}')">
+                                        ➕ Add Room
+                                    </button>
+                                    <button class="action-btn btn-edit" onclick="viewHotelRooms(${hotel.hotelid}, '${hotel.hotelname}', '${hotel.location}')">
+                                        👁️ View Rooms
+                                    </button>
+                                    <button class="action-btn btn-edit" onclick="openEditHotelModal(${hotel.hotelid}, '${hotel.hotelname}', '${hotel.location}')">
+                                        ✏️ Edit
+                                    </button>
+                                    <button class="action-btn btn-delete" onclick="deleteHotel(${hotel.hotelid}, '${hotel.hotelname}')">
+                                        🗑️ Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                container.innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Error loading hotels:', error);
+                document.getElementById('hotelsContainer').innerHTML = `
+                    <div style="text-align: center; padding: 3rem; color: #dc3545;">
+                        <div style="font-size: 4rem; margin-bottom: 1rem;">❌</div>
+                        <h3 style="margin-bottom: 1rem;">Error Loading Hotels</h3>
+                        <p>${error.message || 'Please try again later'}</p>
+                        <button class="btn btn-primary" onclick="loadHotels()" style="margin-top: 1rem;">
+                            🔄 Retry
+                        </button>
+                    </div>
+                `;
+            });
+    }
+
+    function openAddHotelModal() {
+        document.getElementById('hotelModalTitle').textContent = 'Add New Hotel';
+        document.getElementById('hotelId').value = '';
+        document.getElementById('modalHotelName').value = '';
+        document.getElementById('modalLocation').value = '';
+        document.getElementById('hotelSubmitBtn').textContent = '💾 Save Hotel';
+        
+        document.getElementById('hotelModal').style.display = 'flex';
+    }
+
+    function openEditHotelModal(hotelId, hotelName, location) {
+        document.getElementById('hotelModalTitle').textContent = 'Edit Hotel';
+        document.getElementById('hotelId').value = hotelId;
+        document.getElementById('modalHotelName').value = hotelName;
+        document.getElementById('modalLocation').value = location;
+        document.getElementById('hotelSubmitBtn').textContent = '💾 Update Hotel';
+        
+        document.getElementById('hotelModal').style.display = 'flex';
+    }
+
+    function closeHotelModal() {
+        document.getElementById('hotelModal').style.display = 'none';
+        document.getElementById('hotelForm').reset();
+    }
+
+    function saveHotel(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(event.target);
+        const hotelId = formData.get('hotelId');
+        const isEdit = hotelId !== '';
+        
+        const url = isEdit ? `/admin/update_hotel/${hotelId}` : '/admin/add_hotel';
+        
+        fetch(url, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                closeHotelModal();
+                loadHotels();
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred');
+        });
+    }
+
+    function deleteHotel(hotelId, hotelName) {
+        if (!confirm(`Are you sure you want to delete "${hotelName}"?\nThis will also delete all rooms for this hotel.`)) return;
+        
+        fetch(`/admin/delete_hotel/${hotelId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                loadHotels();
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred');
+        });
+    }
+
+    function openAddRoomModal(location) {
+        document.getElementById('roomModalTitle').textContent = 'Add New Room';
+        document.getElementById('roomHotelLocation').value = location;
+        document.getElementById('roomId').value = '';
+        document.getElementById('modalRoomType').value = '';
+        document.getElementById('modalOccupancy').value = '2 Guests';
+        document.getElementById('modalNormalPrice').value = '';
+        document.getElementById('modalPeakPrice').value = '';
+        document.getElementById('modalNoOfRooms').value = '1';
+        document.getElementById('modalRoomStatus').value = 'Available';
+        document.getElementById('modalRoomDescription').value = '';
+        document.getElementById('roomSubmitBtn').textContent = '💾 Save Room';
+        
+        document.getElementById('roomModal').style.display = 'flex';
+    }
+
+    // Store reference to view rooms modal when editing
+    let currentViewRoomsModal = null;
+
+    function openEditRoomModal(roomId) {
+        // Store reference to current view rooms modal
+        currentViewRoomsModal = document.getElementById('viewRoomsModal');
+        
+        fetch(`/api/get_room/${roomId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.success) {
+                    alert('❌ ' + data.message);
+                    return;
+                }
+                
+                const room = data.room;
+                document.getElementById('roomModalTitle').textContent = 'Edit Room';
+                document.getElementById('roomHotelLocation').value = room.location;
+                document.getElementById('roomId').value = room.roomid;
+                document.getElementById('modalRoomType').value = room.room_type;
+                document.getElementById('modalOccupancy').value = room.occupancy;
+                document.getElementById('modalNormalPrice').value = parseFloat(room.normal_price).toFixed(2);
+                document.getElementById('modalPeakPrice').value = parseFloat(room.peak_price).toFixed(2);
+                document.getElementById('modalNoOfRooms').value = room.no_of_rooms;
+                document.getElementById('modalRoomStatus').value = room.status;
+                document.getElementById('modalRoomDescription').value = room.description || '';
+                document.getElementById('roomSubmitBtn').textContent = '💾 Update Room';
+                
+                // Ensure room modal is on top with higher z-index
+                const roomModal = document.getElementById('roomModal');
+                roomModal.style.display = 'flex';
+                roomModal.style.zIndex = '11000';
+                
+            })
+            .catch(error => {
+                console.error('Error loading room details:', error);
+                alert('❌ Error loading room details');
+            });
+    }
+
+    function closeRoomModal() {
+        const roomModal = document.getElementById('roomModal');
+        roomModal.style.display = 'none';
+        document.getElementById('roomForm').reset();
+        
+        // Restore view rooms modal if it exists
+        if (currentViewRoomsModal) {
+            currentViewRoomsModal.style.display = 'flex';
+            currentViewRoomsModal = null;
+        }
+    }
+
+    function saveRoom(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(event.target);
+        const roomId = formData.get('room_id');
+        const isEdit = roomId !== '';
+        const location = formData.get('location');
+        
+        const url = isEdit ? `/admin/update_room/${roomId}` : '/admin/add_room';
+        
+        fetch(url, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                closeRoomModal();
+                
+                // Close the view rooms modal
+                const viewRoomsModal = document.getElementById('viewRoomsModal');
+                if (viewRoomsModal) {
+                    viewRoomsModal.remove();
+                }
+                
+                // Get hotel info and reopen the rooms modal with updated data
+                const hotelCards = document.querySelectorAll('.hotel-card');
+                hotelCards.forEach(card => {
+                    if (card.querySelector('.hotel-location').textContent.includes(location)) {
+                        const hotelId = card.getAttribute('data-hotel-id');
+                        const hotelName = card.querySelector('.hotel-name').textContent;
+                        viewHotelRooms(hotelId, hotelName, location);
+                    }
+                });
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred');
+        });
+    }
+
+    function deleteRoom(roomId, roomType) {
+        if (!confirm(`Are you sure you want to delete "${roomType}" room?\nThis action cannot be undone.`)) return;
+        
+        fetch(`/admin/delete_room/${roomId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                // Remove the room from the view
+                const roomElement = document.getElementById(`room-${roomId}`);
+                if (roomElement) {
+                    roomElement.remove();
+                }
+                // If no rooms left, show message
+                const roomsList = document.querySelector('.rooms-list');
+                if (roomsList && roomsList.children.length === 0) {
+                    const modalContent = document.querySelector('#viewRoomsModal .modal-content');
+                    const location = document.getElementById('roomHotelLocation')?.value || '';
+                    modalContent.innerHTML = `
+                        <div class="modal-header">
+                            <h3 class="modal-title">Hotel - Room Management</h3>
+                            <button class="close-modal" onclick="document.getElementById('viewRoomsModal').remove()">&times;</button>
+                        </div>
+                        <div style="padding: 1.5rem;">
+                            <p style="color: #666; text-align: center; padding: 2rem;">No rooms added yet.</p>
+                            <div style="text-align: center;">
+                                <button class="action-btn btn-edit" onclick="openAddRoomModal('${location}')">
+                                    ➕ Add Room
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred');
+        });
+    }
+
+    function viewHotelRooms(hotelId, hotelName, location) {
+        // Close any existing room modal first
+        closeRoomModal();
+        
+        // Remove existing view rooms modal if any
+        const existingModal = document.getElementById('viewRoomsModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        fetch(`/api/hotel/${encodeURIComponent(location)}`)
+            .then(response => response.json())
+            .then(hotel => {
+                if (hotel.error) {
+                    alert('❌ ' + hotel.error);
+                    return;
+                }
+                
+                let roomsHtml = '';
+                if (hotel.rooms && hotel.rooms.length > 0) {
+                    roomsHtml = '<div class="rooms-list">';
+                    hotel.rooms.forEach(room => {
+                        roomsHtml += `
+                            <div class="room-item" id="room-${room.roomid}">
+                                <div class="room-info">
+                                    <h4>${room.room_type} Room</h4>
+                                    <div class="room-inventory">
+                                        ${room.no_of_rooms} rooms • ${room.occupancy}
+                                        <span class="room-status status-${room.status.toLowerCase()}" style="margin-left: 0.5rem;">
+                                            ${room.status}
+                                        </span>
+                                    </div>
+                                    ${room.description ? `<div style="color: #666; font-size: 0.85rem; margin-top: 0.3rem;">${room.description}</div>` : ''}
+                                </div>
+                                <div>
+                                    <div class="room-price">£${parseFloat(room.normal_price).toFixed(2)}</div>
+                                    <div style="font-size: 0.8rem; color: #666; text-align: right;">
+                                        Peak: £${parseFloat(room.peak_price).toFixed(2)}
+                                    </div>
+                                    <div style="margin-top: 0.5rem; display: flex; gap: 0.3rem; justify-content: flex-end;">
+                                        <button class="room-edit-btn" onclick="openEditRoomModal(${room.roomid})">
+                                            ✏️ Edit
+                                        </button>
+                                        <button class="room-delete-btn" onclick="deleteRoom(${room.roomid}, '${room.room_type.replace(/'/g, "\\'")}')">
+                                            🗑️ Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    roomsHtml += '</div>';
+                } else {
+                    roomsHtml = '<p style="color: #666; text-align: center; padding: 2rem;">No rooms added yet.</p>';
+                }
+                
+                const modalHtml = `
+                    <div class="modal" id="viewRoomsModal" style="display: flex;">
+                        <div class="modal-content" style="max-width: 800px;">
+                            <div class="modal-header">
+                                <h3 class="modal-title">${hotelName.replace(/'/g, "&#39;")} - Room Management</h3>
+                                <button class="close-modal" onclick="closeViewRoomsModal()">&times;</button>
+                            </div>
+                            <div style="padding: 1.5rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                    <div>
+                                        <strong>Location:</strong> ${location.replace(/'/g, "&#39;")}
+                                    </div>
+                                    <button class="action-btn btn-edit" onclick="openAddRoomModal('${location.replace(/'/g, "\\'")}')">
+                                        ➕ Add Room
+                                    </button>
+                                </div>
+                                ${roomsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+            })
+            .catch(error => {
+                console.error('Error loading hotel rooms:', error);
+                alert('❌ Error loading rooms');
+            });
+    }
+
+    // Add new function to properly close view rooms modal
+    function closeViewRoomsModal() {
+        const modal = document.getElementById('viewRoomsModal');
+        if (modal) {
+            modal.remove();
+        }
+    }
+
+    // Other functions
+    function adminCancelBooking(bookingId) {
+        if (!confirm('Are you sure you want to cancel this booking?')) return;
+        
+        fetch(`/admin/cancel_booking/${bookingId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ ' + data.message);
+                location.reload();
+            } else {
+                alert('❌ ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ An error occurred');
+        });
+    }
+
+    function viewBookingDetails(bookingId) {
+        window.open(`/admin/booking_details/${bookingId}`, '_blank');
+    }
+
+    // Global click handler for closing modals when clicking outside
+    document.addEventListener('click', function(event) {
+        // Close user modal
+        const userModal = document.getElementById('userModal');
+        if (userModal && event.target === userModal) {
+            closeUserModal();
+        }
+        
+        // Close hotel modal
+        const hotelModal = document.getElementById('hotelModal');
+        if (hotelModal && event.target === hotelModal) {
+            closeHotelModal();
+        }
+        
+        // Close room modal
+        const roomModal = document.getElementById('roomModal');
+        if (roomModal && event.target === roomModal) {
+            closeRoomModal();
+        }
+        
+        // Close view rooms modal
+        const viewRoomsModal = document.getElementById('viewRoomsModal');
+        if (viewRoomsModal && event.target === viewRoomsModal) {
+            closeViewRoomsModal();
+        }
+    });
+
+    // Escape key to close modals
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const roomModal = document.getElementById('roomModal');
+            if (roomModal && roomModal.style.display === 'flex') {
+                closeRoomModal();
+                return;
+            }
+            
+            const viewRoomsModal = document.getElementById('viewRoomsModal');
+            if (viewRoomsModal && viewRoomsModal.style.display === 'flex') {
+                closeViewRoomsModal();
+                return;
+            }
+            
+            const userModal = document.getElementById('userModal');
+            if (userModal && userModal.style.display === 'flex') {
+                closeUserModal();
+                return;
+            }
+            
+            const hotelModal = document.getElementById('hotelModal');
+            if (hotelModal && hotelModal.style.display === 'flex') {
+                closeHotelModal();
+                return;
+            }
+        }
+    });
+
+    // Search on Enter key
+    document.getElementById('userSearch')?.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            searchUsers();
+        }
+    });
+
+    // Load hotels if hotels tab is active on page load
+    window.addEventListener('DOMContentLoaded', function() {
+        const hotelsTab = document.querySelector('[data-tab="hotels"]');
+        if (hotelsTab && hotelsTab.classList.contains('active')) {
+            loadHotels();
+        }
+    });
+</script>
+{% endblock %}

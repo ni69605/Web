@@ -1,0 +1,600 @@
+{% extends "base.html" %}
+
+{% block title %}Payment - World Hotel{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap');
+
+    body {
+        font-family: 'Lato', sans-serif;
+        background: #f5f5f5;
+    }
+
+    .payment-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+    }
+
+    /* PayPal Header */
+    .paypal-header {
+        background: #fff;
+        padding: 1.5rem 2rem;
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 3px solid #0070ba;
+    }
+
+    .paypal-logo {
+        width: 120px;
+        height: auto;
+    }
+
+    .secure-badge {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #2c9f45;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .secure-badge i {
+        font-size: 1.2rem;
+    }
+
+    /* Payment Card */
+    .payment-card {
+        background: #fff;
+        border-radius: 0 0 12px 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .payment-info {
+        padding: 2rem;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .merchant-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .merchant-logo {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .merchant-details h3 {
+        margin: 0;
+        font-size: 1.3rem;
+        color: #2c2e2f;
+    }
+
+    .merchant-details p {
+        margin: 0.3rem 0 0 0;
+        color: #6c7378;
+        font-size: 0.9rem;
+    }
+
+    .payment-amount {
+        text-align: center;
+        padding: 2rem;
+        background: #f7f9fa;
+    }
+
+    .amount-label {
+        font-size: 0.9rem;
+        color: #6c7378;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+    }
+
+    .amount-value {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #2c2e2f;
+        font-family: 'Playfair Display', serif;
+    }
+
+    .amount-currency {
+        font-size: 1.8rem;
+        color: #6c7378;
+    }
+
+    /* Booking Summary */
+    .booking-summary {
+        padding: 2rem;
+        background: #fff;
+    }
+
+    .summary-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c2e2f;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+        color: #6c7378;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .summary-row.total {
+        font-weight: 700;
+        color: #2c2e2f;
+        font-size: 1.1rem;
+        padding-top: 1rem;
+        margin-top: 0.5rem;
+        border-top: 2px solid #e5e5e5;
+    }
+
+    /* Payment Methods */
+    .payment-methods {
+        padding: 2rem;
+        background: #f7f9fa;
+    }
+
+    .method-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #2c2e2f;
+        margin-bottom: 1rem;
+    }
+
+    .payment-option {
+        background: #fff;
+        border: 2px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .payment-option:hover {
+        border-color: #0070ba;
+        box-shadow: 0 2px 8px rgba(0, 112, 186, 0.2);
+    }
+
+    .payment-option.selected {
+        border-color: #0070ba;
+        background: #f0f7ff;
+    }
+
+    .payment-option input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        accent-color: #0070ba;
+    }
+
+    .payment-option-content {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .payment-icon {
+        font-size: 1.8rem;
+    }
+
+    .payment-icon.paypal {
+        color: #0070ba;
+    }
+
+    .payment-icon.card {
+        color: #6c7378;
+    }
+
+    .payment-label {
+        font-weight: 600;
+        color: #2c2e2f;
+    }
+
+    /* Pay Button */
+    .payment-actions {
+        padding: 2rem;
+        background: #fff;
+    }
+
+    .pay-button {
+        width: 100%;
+        padding: 1.2rem;
+        background: #0070ba;
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+    }
+
+    .pay-button:hover {
+        background: #005ea6;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 112, 186, 0.4);
+    }
+
+    .pay-button:active {
+        transform: translateY(0);
+    }
+
+    .cancel-link {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        color: #0070ba;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .cancel-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Security Info */
+    .security-info {
+        padding: 1.5rem 2rem;
+        background: #f7f9fa;
+        border-top: 1px solid #e5e5e5;
+        text-align: center;
+        font-size: 0.85rem;
+        color: #6c7378;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .security-item {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .security-item i {
+        color: #2c9f45;
+    }
+
+    /* Loading State */
+    .processing-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .processing-overlay.active {
+        display: flex;
+    }
+
+    .processing-content {
+        background: #fff;
+        padding: 3rem;
+        border-radius: 16px;
+        text-align: center;
+        max-width: 400px;
+    }
+
+    .processing-spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid #f0f0f0;
+        border-top: 4px solid #0070ba;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1.5rem;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .processing-text {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c2e2f;
+        margin-bottom: 0.5rem;
+    }
+
+    .processing-subtext {
+        color: #6c7378;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .payment-container {
+            padding: 1rem;
+        }
+
+        .amount-value {
+            font-size: 2.5rem;
+        }
+
+        .paypal-header {
+            flex-wrap: wrap;
+        }
+
+        .secure-badge {
+            margin-left: 0;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <!-- PayPal Header -->
+    <div class="paypal-header">
+        <!-- PayPal SVG Logo -->
+        <svg class="paypal-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 33">
+            <path fill="#253B80" d="M46.211 6.749h-6.839a.95.95 0 0 0-.939.802l-2.766 17.537a.57.57 0 0 0 .564.658h3.265a.95.95 0 0 0 .939-.803l.746-4.73a.95.95 0 0 1 .938-.803h2.165c4.505 0 7.105-2.18 7.784-6.5.306-1.89.013-3.375-.872-4.415-.972-1.142-2.696-1.746-4.985-1.746zM47 13.154c-.374 2.454-2.249 2.454-4.062 2.454h-1.032l.724-4.583a.57.57 0 0 1 .563-.481h.473c1.235 0 2.4 0 3.002.704.359.42.469 1.044.332 1.906zM66.654 13.075h-3.275a.57.57 0 0 0-.563.481l-.145.916-.229-.332c-.709-1.029-2.29-1.373-3.868-1.373-3.619 0-6.71 2.741-7.312 6.586-.313 1.918.132 3.752 1.22 5.031.998 1.176 2.426 1.666 4.125 1.666 2.916 0 4.533-1.875 4.533-1.875l-.146.91a.57.57 0 0 0 .562.66h2.95a.95.95 0 0 0 .939-.803l1.77-11.209a.568.568 0 0 0-.561-.658zm-4.565 6.374c-.316 1.871-1.801 3.127-3.695 3.127-.951 0-1.711-.305-2.199-.883-.484-.574-.668-1.391-.514-2.301.295-1.855 1.805-3.152 3.67-3.152.93 0 1.686.309 2.184.892.499.589.697 1.411.554 2.317zM84.096 13.075h-3.291a.954.954 0 0 0-.787.417l-4.539 6.686-1.924-6.425a.953.953 0 0 0-.912-.678h-3.234a.57.57 0 0 0-.541.754l3.625 10.638-3.408 4.811a.57.57 0 0 0 .465.9h3.287a.949.949 0 0 0 .781-.408l10.946-15.8a.57.57 0 0 0-.468-.895z"/>
+            <path fill="#179BD7" d="M94.992 6.749h-6.84a.95.95 0 0 0-.938.802l-2.766 17.537a.569.569 0 0 0 .562.658h3.51a.665.665 0 0 0 .656-.562l.785-4.971a.95.95 0 0 1 .938-.803h2.164c4.506 0 7.105-2.18 7.785-6.5.307-1.89.012-3.375-.873-4.415-.971-1.142-2.694-1.746-4.983-1.746zm.789 6.405c-.373 2.454-2.248 2.454-4.062 2.454h-1.031l.725-4.583a.568.568 0 0 1 .562-.481h.473c1.234 0 2.4 0 3.002.704.359.42.468 1.044.331 1.906zM115.434 13.075h-3.273a.567.567 0 0 0-.562.481l-.145.916-.23-.332c-.709-1.029-2.289-1.373-3.867-1.373-3.619 0-6.709 2.741-7.311 6.586-.312 1.918.131 3.752 1.219 5.031 1 1.176 2.426 1.666 4.125 1.666 2.916 0 4.533-1.875 4.533-1.875l-.146.91a.57.57 0 0 0 .564.66h2.949a.95.95 0 0 0 .938-.803l1.771-11.209a.571.571 0 0 0-.565-.658zm-4.565 6.374c-.314 1.871-1.801 3.127-3.695 3.127-.949 0-1.711-.305-2.199-.883-.484-.574-.666-1.391-.514-2.301.297-1.855 1.805-3.152 3.67-3.152.93 0 1.686.309 2.184.892.501.589.699 1.411.554 2.317zM119.295 7.23l-2.807 17.858a.569.569 0 0 0 .562.658h2.822c.469 0 .867-.34.939-.803l2.768-17.536a.57.57 0 0 0-.562-.659h-3.16a.571.571 0 0 0-.562.482z"/>
+            <path fill="#253B80" d="M7.266 29.154l.523-3.322-1.165-.027H1.061L4.927 1.292a.316.316 0 0 1 .314-.268h9.38c3.114 0 5.263.648 6.385 1.927.526.6.861 1.227 1.023 1.917.17.724.173 1.589.007 2.644l-.012.077v.676l.526.298a3.69 3.69 0 0 1 1.065.812c.45.513.741 1.165.864 1.938.127.795.085 1.741-.123 2.812-.24 1.232-.628 2.305-1.152 3.183a6.547 6.547 0 0 1-1.825 2c-.696.494-1.523.869-2.458 1.109-.906.236-1.939.355-3.072.355h-.73c-.522 0-1.029.188-1.427.525a2.21 2.21 0 0 0-.744 1.328l-.055.299-.924 5.855-.042.215c-.011.068-.03.102-.058.125a.155.155 0 0 1-.096.035H7.266z"/>
+            <path fill="#179BD7" d="M23.048 7.667c-.028.179-.06.362-.096.55-1.237 6.351-5.469 8.545-10.874 8.545H9.326c-.661 0-1.218.48-1.321 1.132L6.596 26.83l-.399 2.533a.704.704 0 0 0 .695.814h4.881c.578 0 1.069-.42 1.16-.99l.048-.248.919-5.832.059-.32c.09-.572.582-.992 1.16-.992h.73c4.729 0 8.431-1.92 9.513-7.476.452-2.321.218-4.259-.978-5.622a4.667 4.667 0 0 0-1.336-1.03z"/>
+            <path fill="#222D65" d="M21.754 7.151a9.757 9.757 0 0 0-1.203-.267 15.284 15.284 0 0 0-2.426-.177h-7.352a1.172 1.172 0 0 0-1.159.992L8.05 17.605l-.045.289a1.336 1.336 0 0 1 1.321-1.132h2.752c5.405 0 9.637-2.195 10.874-8.545.037-.188.068-.371.096-.55a6.594 6.594 0 0 0-1.017-.429 9.045 9.045 0 0 0-.277-.087z"/>
+            <path fill="#253B80" d="M9.614 7.699a1.169 1.169 0 0 1 1.159-.991h7.352c.871 0 1.684.057 2.426.177a9.757 9.757 0 0 1 1.481.353c.365.121.704.264 1.017.429.368-2.347-.003-3.945-1.272-5.392C20.378.682 17.853 0 14.622 0h-9.38c-.66 0-1.223.48-1.325 1.133L.01 25.898a.806.806 0 0 0 .795.932h5.791l1.454-9.225 1.564-9.906z"/>
+        </svg>
+        
+        <div class="secure-badge">
+            <i class="fas fa-lock"></i>
+            Secure Payment
+        </div>
+    </div>
+
+    <!-- Payment Card -->
+    <div class="payment-card">
+        <!-- Merchant Info -->
+        <div class="payment-info">
+            <div class="merchant-info">
+                <div class="merchant-logo">LH</div>
+                <div class="merchant-details">
+                    <h3>World Hotel</h3>
+                    <p>Hotel Booking Payment</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Amount -->
+        <div class="payment-amount">
+            <div class="amount-label">Total Amount</div>
+            <div class="amount-value">
+                <span class="amount-currency">£</span><span id="totalAmount">0.00</span>
+            </div>
+        </div>
+
+        <!-- Booking Summary -->
+        <div class="booking-summary">
+            <h3 class="summary-title">
+                <i class="fas fa-receipt"></i>
+                Booking Summary
+            </h3>
+            <div class="summary-row">
+                <span>Room Type</span>
+                <span id="summaryRoomType">-</span>
+            </div>
+            <div class="summary-row">
+                <span>Location</span>
+                <span id="summaryLocation">-</span>
+            </div>
+            <div class="summary-row">
+                <span>Check-in</span>
+                <span id="summaryCheckin">-</span>
+            </div>
+            <div class="summary-row">
+                <span>Check-out</span>
+                <span id="summaryCheckout">-</span>
+            </div>
+            <div class="summary-row">
+                <span>Guests</span>
+                <span id="summaryGuests">-</span>
+            </div>
+            <div class="summary-row">
+                <span>Nights</span>
+                <span id="summaryNights">-</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total</span>
+                <span id="summaryTotal">£0.00</span>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="payment-methods">
+            <div class="method-title">Select Payment Method</div>
+            
+            <label class="payment-option selected">
+                <input type="radio" name="payment-method" value="paypal" checked>
+                <div class="payment-option-content">
+                    <i class="fab fa-paypal payment-icon paypal"></i>
+                    <span class="payment-label">Pay with PayPal Balance</span>
+                </div>
+            </label>
+            
+            <label class="payment-option">
+                <input type="radio" name="payment-method" value="card">
+                <div class="payment-option-content">
+                    <i class="fas fa-credit-card payment-icon card"></i>
+                    <span class="payment-label">Debit or Credit Card</span>
+                </div>
+            </label>
+        </div>
+
+        <!-- Payment Actions -->
+        <div class="payment-actions">
+            <button class="pay-button" onclick="processPayment()">
+                <i class="fab fa-paypal"></i>
+                Pay with PayPal
+            </button>
+            <a href="/booking/{{ room_id }}" class="cancel-link">Cancel and return</a>
+        </div>
+
+        <!-- Security Info -->
+        <div class="security-info">
+            <div class="security-item">
+                <i class="fas fa-shield-alt"></i>
+                <span>Buyer Protection</span>
+            </div>
+            <div class="security-item">
+                <i class="fas fa-lock"></i>
+                <span>256-bit SSL</span>
+            </div>
+            <div class="security-item">
+                <i class="fas fa-check-circle"></i>
+                <span>PCI Compliant</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Processing Overlay -->
+<div class="processing-overlay" id="processingOverlay">
+    <div class="processing-content">
+        <div class="processing-spinner"></div>
+        <div class="processing-text">Processing Payment</div>
+        <div class="processing-subtext">Please wait while we confirm your booking...</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Get booking data from sessionStorage
+    const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+    
+    // Display booking summary
+    function displayBookingSummary() {
+        if (!bookingData.room_type) {
+            alert('No booking data found. Redirecting...');
+            window.location.href = '/location';
+            return;
+        }
+        
+        document.getElementById('totalAmount').textContent = bookingData.total.toFixed(2);
+        document.getElementById('summaryRoomType').textContent = bookingData.room_type + ' Room';
+        document.getElementById('summaryLocation').textContent = bookingData.location;
+        document.getElementById('summaryCheckin').textContent = formatDate(bookingData.checkin_date);
+        document.getElementById('summaryCheckout').textContent = formatDate(bookingData.checkout_date);
+        document.getElementById('summaryGuests').textContent = bookingData.adults + ' Adult' + (bookingData.adults > 1 ? 's' : '');
+        document.getElementById('summaryNights').textContent = bookingData.nights + ' Night' + (bookingData.nights > 1 ? 's' : '');
+        document.getElementById('summaryTotal').textContent = '£' + bookingData.total.toFixed(2);
+    }
+    
+    function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-GB', { 
+            day: 'numeric', 
+            month: 'short', 
+            year: 'numeric' 
+        });
+    }
+    
+    // Handle payment method selection
+    document.querySelectorAll('.payment-option').forEach(option => {
+        option.addEventListener('click', function() {
+            document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+            this.querySelector('input[type="radio"]').checked = true;
+            
+            const method = this.querySelector('input[type="radio"]').value;
+            const button = document.querySelector('.pay-button');
+            
+            if (method === 'paypal') {
+                button.innerHTML = '<i class="fab fa-paypal"></i> Pay with PayPal';
+            } else {
+                button.innerHTML = '<i class="fas fa-credit-card"></i> Pay with Card';
+            }
+        });
+    });
+    
+    // Process payment (Mock)
+    function processPayment() {
+        // Show processing overlay
+        document.getElementById('processingOverlay').classList.add('active');
+        
+        // Simulate payment processing (2 seconds)
+        setTimeout(function() {
+            // Send booking data to backend
+            fetch('/confirm_booking', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(bookingData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('processingOverlay').classList.remove('active');
+                
+                if (data.success) {
+                    // Store booking ID for receipt
+                    sessionStorage.setItem('booking_id', data.booking_id);
+                    sessionStorage.setItem('booking_confirmed', 'true');
+                    
+                    // Redirect to receipt
+                    window.location.href = '/booking/receipt/' + data.booking_id;
+                } else {
+                    alert('Payment failed: ' + data.message);
+                }
+            })
+            .catch(error => {
+                document.getElementById('processingOverlay').classList.remove('active');
+                console.error('Error:', error);
+                alert('An error occurred while processing payment');
+            });
+        }, 2000);
+    }
+    
+    // Initialize
+    window.addEventListener('DOMContentLoaded', function() {
+        displayBookingSummary();
+    });
+</script>
+{% endblock %}
